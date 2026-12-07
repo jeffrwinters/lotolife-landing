@@ -1,0 +1,64 @@
+{
+  "preparedOn": "2026-12-06",
+  "currency": "USD",
+  "printfulStoreId": 19194950,
+  "checkoutEnabled": false,
+  "note": "Preparation record only; this file does not activate runtime listings. Shipping and tax are additional. Production cost gaps exclude processing fees, provider taxes, seasonal surcharges, returns and overhead.",
+  "products": [
+    {
+      "id": "mwbp-heavyweight",
+      "name": "MWBP Heavyweight Tee",
+      "brand": "mwbp",
+      "printfulProductId": 505176864,
+      "garment": "Gildan 5000",
+      "technique": "DTG",
+      "colors": ["Black", "Navy"],
+      "sizes": ["S", "M", "L", "XL", "2XL"],
+      "variantCount": 10,
+      "approvedPriceCentsBySize": {"S": 2800, "M": 2800, "L": 2800, "XL": 2800, "2XL": 3000},
+      "observedProductionCostCentsBySize": {"S": 944, "M": 944, "L": 944, "XL": 944, "2XL": 1144},
+      "priceApproval": "User approved exact retail prices in this conversation on December 6, 2026; saved prices verified in Printful.",
+      "artwork": "Recovered MWBP-Logo---No-Prop.png saved design, front placement, 10.80 by 3.67 inches, Printful reports Good / 333 DPI. Placement differs from legacy 7.20-inch-wide print and still needs final mockup review.",
+      "readiness": "Created in new store; runtime variant/file fingerprints, full-size sales mockups and final artwork approval pending."
+    },
+    {
+      "id": "loto-classic-racerback",
+      "name": "LOTO Life Classic Racerback Tank",
+      "brand": "lotolife",
+      "printfulProductId": 505175217,
+      "printfulTemplateId": 53772647,
+      "garment": "Next Level 6733",
+      "technique": "DTG",
+      "colors": ["Vintage Royal"],
+      "sizes": ["XS", "S", "M", "L", "XL"],
+      "variantCount": 5,
+      "approvedPriceCents": 3200,
+      "observedProductionCostCents": 1691,
+      "priceApproval": "User approved $32 for XS–XL in this conversation on December 6, 2026; saved prices verified in Printful.",
+      "artwork": "Existing owner template with LOTO Life oval lake logo; this is distinct from the six new storefront design concepts.",
+      "readiness": "Created in new store; frontend listing, runtime variant/file fingerprints, full-size sales mockups and final artwork approval pending."
+    }
+  ],
+  "researchedNotActivated": [
+    {"id":"mwbp-cap","legacyProductId":244409837,"garment":"Yupoong 6245CM","observedProductionCostCents":1494,"proposedPriceCents":3400,"priceApproved":false,"note":"Embroidery and digitization charges must be verified for the new store."},
+    {"id":"mwbp-hoodie","legacyProductId":231977724,"garment":"Cotton Heritage M2580","observedProductionCostRangeCents":[2989,3189],"proposedPriceCents":5800,"priceApproved":false,"note":"Legacy retail $31.80–$32 leaves almost no production-cost gap; do not reuse it."},
+    {"id":"mwbp-racerback","legacyProductId":244438767,"garment":"Next Level 6733","observedProductionCostRangeCents":[1691,1725],"proposedPriceCents":3200,"priceApproved":false,"note":"Many legacy colors are discontinued; reselect current available variants."}
+  ],
+  "otherPreviewIds": ["cove-club","last-light","dockside","cove-crew","long-way-home","shore-leave"],
+  "remainingLaunchWork": [
+    "Finish Stripe sign-in; select the correct merchant and test environment.",
+    "Install approved restricted Stripe test credentials and webhook signing secret as staging Worker secrets.",
+    "Verify merchant business, tax and customer support configuration before live payments.",
+    "Import actual Printful sync variant IDs, garment variant IDs and approved file IDs/hashes; external SKU strings are not sync variant IDs.",
+    "Review actual artwork placement and full-size sales mockups; add the LOTO tank storefront listing.",
+    "Prepare production print files and garment mappings for the six new LOTO design concepts before activating those products.",
+    "Complete the Stripe test-payment-to-Printful-draft flow and replay/recovery checks.",
+    "Merge/deploy the reviewed storefront and production API only after launch readiness is established."
+  ],
+  "sources": {
+    "tee": "https://www.printful.com/dashboard/sync/update?id=505176864&filter[store]=19194950",
+    "tank": "https://www.printful.com/dashboard/sync/update?id=505175217&filter[store]=19194950",
+    "stripeFees": "https://stripe.com/pricing",
+    "stripeKeyHandling": "https://docs.stripe.com/keys-best-practices"
+  }
+}
