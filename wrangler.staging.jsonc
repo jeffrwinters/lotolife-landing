@@ -9,7 +9,7 @@
   "assets": {"directory": "dist/storefront", "run_worker_first": ["/api/*"]},
   "build": {"command": "npm run build:staging"},
   "observability": {"enabled": true, "head_sampling_rate": 1},
-  "vars": {"SITE_ORIGIN": "https://lotolife-commerce-staging.jeff-r-winters.workers.dev", "CHECKOUT_ENABLED": "true", "PAYMENT_MODE": "test", "PRINTFUL_STORE_ID": "19194950"},
+  "vars": {"SITE_ORIGIN": "https://lotolife-commerce-staging.jeff-r-winters.workers.dev", "CHECKOUT_ENABLED": "false", "PAYMENT_MODE": "test", "PRINTFUL_STORE_ID": "19194950"},
   "d1_databases": [{"binding": "DB", "database_name": "lotolife-commerce-staging", "database_id": "55d2b7e8-577e-4b54-b427-12bc0957868a", "migrations_dir": "migrations"}],
   "triggers": {"crons": ["*/5 * * * *"]}
 }

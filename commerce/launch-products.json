@@ -3,7 +3,7 @@
   "currency": "USD",
   "printfulStoreId": 19194950,
   "productionCheckoutEnabled": false,
-  "stagingTestCheckoutEnabled": true,
+  "stagingTestCheckoutEnabled": false,
   "note": "Preparation record only; this file does not activate runtime listings. Shipping and tax are additional. Production cost gaps exclude processing fees, provider taxes, seasonal surcharges, returns and overhead.",
   "products": [
     {
@@ -13,11 +13,32 @@
       "printfulProductId": 505176864,
       "garment": "Gildan 5000",
       "technique": "DTG",
-      "colors": ["Black", "Navy"],
-      "sizes": ["S", "M", "L", "XL", "2XL"],
+      "colors": [
+        "Black",
+        "Navy"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
       "variantCount": 10,
-      "approvedPriceCentsBySize": {"S": 2800, "M": 2800, "L": 2800, "XL": 2800, "2XL": 3000},
-      "observedProductionCostCentsBySize": {"S": 944, "M": 944, "L": 944, "XL": 944, "2XL": 1144},
+      "approvedPriceCentsBySize": {
+        "S": 2800,
+        "M": 2800,
+        "L": 2800,
+        "XL": 2800,
+        "2XL": 3000
+      },
+      "observedProductionCostCentsBySize": {
+        "S": 944,
+        "M": 944,
+        "L": 944,
+        "XL": 944,
+        "2XL": 1144
+      },
       "priceApproval": "User approved exact retail prices in this conversation on December 6, 2026; saved prices verified in Printful.",
       "artwork": "Recovered MWBP-Logo---No-Prop.png saved design, front placement, 10.80 by 3.67 inches, Printful reports Good / 333 DPI. User approved the actual Black/Navy Printful mockups and this placement on December 6, 2026.",
       "readiness": "Approved and mapped: ten active synced variants with pinned garment and print-file fingerprints, retail prices and actual Printful sales mockups. Enabled for staging test checkout."
@@ -30,8 +51,16 @@
       "printfulTemplateId": 53772647,
       "garment": "Next Level 6733",
       "technique": "DTG",
-      "colors": ["Vintage Royal"],
-      "sizes": ["XS", "S", "M", "L", "XL"],
+      "colors": [
+        "Vintage Royal"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
       "variantCount": 5,
       "approvedPriceCents": 3200,
       "observedProductionCostCents": 1691,
@@ -41,12 +70,50 @@
     }
   ],
   "researchedNotActivated": [
-    {"id":"mwbp-cap","legacyProductId":244409837,"garment":"Yupoong 6245CM","observedProductionCostCents":1494,"proposedPriceCents":3400,"priceApproved":false,"note":"Embroidery and digitization charges must be verified for the new store."},
-    {"id":"mwbp-hoodie","legacyProductId":231977724,"garment":"Cotton Heritage M2580","observedProductionCostRangeCents":[2989,3189],"proposedPriceCents":5800,"priceApproved":false,"note":"Legacy retail $31.80–$32 leaves almost no production-cost gap; do not reuse it."},
-    {"id":"mwbp-racerback","legacyProductId":244438767,"garment":"Next Level 6733","observedProductionCostRangeCents":[1691,1725],"proposedPriceCents":3200,"priceApproved":false,"note":"Many legacy colors are discontinued; reselect current available variants."}
+    {
+      "id": "mwbp-cap",
+      "legacyProductId": 244409837,
+      "garment": "Yupoong 6245CM",
+      "observedProductionCostCents": 1494,
+      "proposedPriceCents": 3400,
+      "priceApproved": false,
+      "note": "Embroidery and digitization charges must be verified for the new store."
+    },
+    {
+      "id": "mwbp-hoodie",
+      "legacyProductId": 231977724,
+      "garment": "Cotton Heritage M2580",
+      "observedProductionCostRangeCents": [
+        2989,
+        3189
+      ],
+      "proposedPriceCents": 5800,
+      "priceApproved": false,
+      "note": "Legacy retail $31.80–$32 leaves almost no production-cost gap; do not reuse it."
+    },
+    {
+      "id": "mwbp-racerback",
+      "legacyProductId": 244438767,
+      "garment": "Next Level 6733",
+      "observedProductionCostRangeCents": [
+        1691,
+        1725
+      ],
+      "proposedPriceCents": 3200,
+      "priceApproved": false,
+      "note": "Many legacy colors are discontinued; reselect current available variants."
+    }
   ],
-  "otherPreviewIds": ["cove-club","last-light","dockside","cove-crew","long-way-home","shore-leave"],
+  "otherPreviewIds": [
+    "cove-club",
+    "last-light",
+    "dockside",
+    "cove-crew",
+    "long-way-home",
+    "shore-leave"
+  ],
   "remainingLaunchWork": [
+    "Create and verify a separate LOTO Life Stripe account, install scoped test credentials and webhook, and rerun checkout. Never reuse Anchorrides.",
     "Verify merchant business, tax and customer support configuration before live payments.",
     "Owner must complete Stripe business activation and confirm applicable tax registrations; no registrations were asserted or created during test setup.",
     "Publish reviewed shipping, returns and privacy terms, support contact details, receipt settings, retention rules and operator notifications.",
@@ -58,18 +125,35 @@
     "date": "2026-12-06",
     "stripeAccount": "acct_1UjsMNROGpuv0YPd",
     "webhook": "we_1UjsViROGpuv0YPde6nwEf4Y",
-    "secretsInstalled": ["PRINTFUL_TOKEN", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "ADMIN_TOKEN"],
+    "secretsInstalled": [
+      "PRINTFUL_TOKEN",
+      "ADMIN_TOKEN"
+    ],
     "taxSetup": "Head office saved privately in Stripe; Clothing & Footwear txcd_30011000 configured and pinned per product. No registrations created. Test checkout tax was $0.00.",
     "orderId": "4e6cc0a041e3426fa7bad8ad2a3e88a7",
     "printfulDraftId": 193117919,
     "payment": "Official Stripe test card succeeded for Navy 2XL tee: $30.00 plus $4.95 shipping, total $34.95. No real payment or fulfillment charge.",
     "replay": "Original and manually resent checkout.session.completed event returned 200; operator endpoint retained exactly one draft with the same Printful ID.",
-    "responsive": "Desktop, 390px and 320px checked. Navy selection changes actual tee mockup; tank offers only Vintage Royal XS–XL. Physical Safari testing remains a launch check."
+    "responsive": "Desktop, 390px and 320px checked. Navy selection changes actual tee mockup; tank offers only Vintage Royal XS–XL. Physical Safari testing remains a launch check.",
+    "note": "Historical test evidence from the former account; no longer a connected or valid LOTO Life payment account."
   },
   "sources": {
     "tee": "https://www.printful.com/dashboard/sync/update?id=505176864&filter[store]=19194950",
     "tank": "https://www.printful.com/dashboard/sync/update?id=505175217&filter[store]=19194950",
     "stripeFees": "https://stripe.com/pricing",
     "stripeKeyHandling": "https://docs.stripe.com/keys-best-practices"
+  },
+  "stripeConnection": {
+    "status": "disconnected",
+    "previousAccount": "acct_1UjsMNROGpuv0YPd",
+    "previousName": "Anchorrides (formerly New business)",
+    "reason": "Owner confirmed charter platform account is unrelated to LOTO Life.",
+    "cleanup": [
+      "Staging checkout disabled and deployed",
+      "STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET removed from staging Worker",
+      "LOTO Life staging checkout restricted key expired in Stripe",
+      "LOTO-only test webhook we_1UjsViROGpuv0YPde6nwEf4Y disabled"
+    ],
+    "next": "Owner must create a separate LOTO Life Stripe account. Configure new scoped test credentials and webhook, then repeat test checkout before live setup."
   }
 }

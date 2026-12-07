@@ -73,3 +73,8 @@
 - Independent review found selected-color/mockup mismatch and possible stale assets. Fixed both with regression coverage and an automatically rebuilt deployment. Updated readiness records. No deferred technical review findings.
 - Verified 52 tests, strict type/syntax checks and staging deployment. Test payment reached Printful draft 193117919. Signed completion event replay returned 200 and preserved one draft. Checked desktop/390px/320px; physical Safari remains a launch check.
 - Launch gates: owner Stripe activation and tax registration confirmation, customer policies/support/notifications, production resources/live credentials and final deployment. Final Printful costs and delivery estimates require manual review; application never confirms fulfillment.
+
+
+### Stripe account separation
+
+Owner confirmed Anchorrides is unrelated to LOTO Life and explicitly requested disconnection. Disabled and deployed staging checkout; removed both Stripe Worker secrets; expired only the LOTO staging restricted key and disabled only its test webhook in Anchorrides. Preserved products, prices, original order evidence and all unrelated credentials. Separate LOTO Life account creation/verification requires owner handoff; fresh test connection and retest remain pending.

@@ -1,6 +1,10 @@
 # LOTO Life commerce setup
 
-The implementation offers both LOTO Life and Midwest Boat Party. Two approved products and fifteen variants are mapped to Printful manual/API store 19194950. The isolated staging storefront supports Stripe test payments and creates Printful drafts for manual review. All four approved secrets are installed in Cloudflare staging. Production lotolife.us and the legacy BigCommerce store remain unchanged; live payments are not activated.
+The implementation offers both LOTO Life and Midwest Boat Party. Two approved products and fifteen variants are mapped to Printful manual/API store 19194950. The staging checkout implementation was tested with draft fulfillment and is currently disabled pending a separate LOTO Life Stripe account. Only Printful and operator secrets remain in Cloudflare staging; the former Stripe connection has been removed. Production lotolife.us and the legacy BigCommerce store remain unchanged; live payments are not activated.
+
+## Current Stripe connection: disconnected
+
+The owner confirmed that account acct_1UjsMNROGpuv0YPd is Anchorrides, an unrelated charter platform account. It must not receive LOTO Life payments. Staging checkout is now disabled, both Stripe secrets were removed from the Worker, the LOTO-only restricted key was expired, and webhook we_1UjsViROGpuv0YPde6nwEf4Y was disabled. Other Anchorrides credentials were not modified. Printful products, artwork, prices and operator access remain prepared. The successful test below is historical evidence only. A separate owner-created LOTO Life Stripe account, new scoped test credentials/webhook and a repeat test are required before payment setup can continue. No live LOTO Life payments were processed.
 
 ## Local verification
 
@@ -10,7 +14,7 @@ Apply the local schema with `npx wrangler d1 migrations apply lotolife-commerce 
 
 ## Staging deployment
 
-The integrated staging storefront and API are at https://lotolife-commerce-staging.jeff-r-winters.workers.dev. Configuration is wrangler.staging.jsonc; migrations are applied to isolated D1. The catalog returns eleven listings, two approved products and fifteen sellable variants with enabled=true and PAYMENT_MODE=test. A visible staging banner, noindex headers and robots rules identify the test environment.
+The integrated staging storefront and API are at https://lotolife-commerce-staging.jeff-r-winters.workers.dev. Configuration is wrangler.staging.jsonc; migrations are applied to isolated D1. The prepared catalog contains eleven listings and fifteen approved variants; enabled=false currently prevents sales. PAYMENT_MODE remains test. A visible staging banner, noindex headers and robots rules identify the test environment.
 
 Wrangler automatically runs npm run build:staging before deployment. The build copies only an explicit public file list and image assets into dist/storefront; backend code, provider mappings, dotfiles and secrets are excluded. The generated frontend uses the staging API origin. Source index.html retains its empty production API setting. Static assets and /api/* are served by the same staging Worker.
 
@@ -18,7 +22,7 @@ The store-scoped PRINTFUL_TOKEN expires March 7, 2027 and has sync_products/read
 
 MWBP Heavyweight Tee (505176864) has Black/Navy S–2XL at $28, or $30 for 2XL. LOTO Life Classic Racerback Tank (505175217) has Vintage Royal XS–XL at $32. The user approved actual Printful placements and mockups. All fifteen synced variants are active and mapped with pinned garment IDs and print-file IDs/hashes in server-only overrides. Actual 800px mockups are in assets/products. The six new LOTO concepts remain previews. See [launch-products.json](launch-products.json) for exact readiness and remaining work.
 
-Stripe test account acct_1UjsMNROGpuv0YPd (New business) uses restricted key LOTO Life staging checkout with Checkout Sessions Write, Customers Write, and Charges and Refunds Read. STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are installed as encrypted staging Worker secrets. Active test webhook we_1UjsViROGpuv0YPde6nwEf4Y uses snapshot payloads/API version 2026-11-18.endive and the three checkout events below. Restricted (rk_) and standard (sk_) server keys must match test/live mode; publishable or empty keys fail closed.
+Historical setup: Stripe test account acct_1UjsMNROGpuv0YPd (initially New business, now Anchorrides) used restricted key LOTO Life staging checkout with Checkout Sessions Write, Customers Write, and Charges and Refunds Read. The key is now expired and both Stripe Worker secrets removed. The now-disabled test webhook we_1UjsViROGpuv0YPde6nwEf4Y uses snapshot payloads/API version 2026-11-18.endive and the three checkout events below. Restricted (rk_) and standard (sk_) server keys must match test/live mode; publishable or empty keys fail closed.
 
 The user-provided head-office address was saved privately in Stripe Tax, with Clothing & Footwear (txcd_30011000) as the default and explicit product classification. No tax registration was asserted or created because the owner's registration status is unconfirmed. The test checkout showed $0 tax; this does not establish live tax treatment.
 
