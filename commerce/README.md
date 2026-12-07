@@ -1,12 +1,18 @@
 # LOTO Life commerce setup
 
-The implementation offers both LOTO Life and Midwest Boat Party in the current storefront. It is closed to payment by default. Printful API store 19194950, LOTO Life + MWBP Web Store, was created and associated with https://lotolife.us. The original BigCommerce store and its artwork remain unchanged. No backend cloud resources, API credentials or live payments have been created.
+The implementation offers both LOTO Life and Midwest Boat Party in the current storefront. It is closed to payment by default. Printful API store 19194950, LOTO Life + MWBP Web Store, was created and associated with https://lotolife.us. The original BigCommerce store and its artwork remain unchanged. A separate staging Worker and D1 database are deployed with checkout disabled. No API credentials or live payments have been created, and the production storefront is unchanged.
 
 ## Local verification
 
 Use Node 24.6 or newer. Run `npm ci`, `npm run types`, `npm test`, `npm run check` and `npm run build:api`. Type generation uses Wrangler's current generated runtime definitions. Tests use real SQLite for order persistence and provider fixtures at the network boundary. They do not establish live Stripe/Printful account readiness.
 
 Apply the local schema with `npx wrangler d1 migrations apply lotolife-commerce --local`. Run `node tools/preview.mjs` for the storefront at http://127.0.0.1:4179. Run `npx wrangler dev --local --port 8787 --var SITE_ORIGIN:http://127.0.0.1:4179` for the API. For an integrated local checkout, set the `commerce-api` meta tag in index.html to `http://127.0.0.1:8787`, configure approved test products and local secrets, and enable checkout only in the local override. Do not commit local credentials or a localhost API origin.
+
+## Staging deployment
+
+The reviewed backend is deployed at https://lotolife-commerce-staging.jeff-r-winters.workers.dev. Configuration is wrangler.staging.jsonc; database migrations are applied to its isolated D1 database. The /api/catalog response currently returns ten previews, enabled=false and zero sellable products. Unauthenticated operator access returns 401 and checkout returns 503. No secrets are installed.
+
+Use --config wrangler.staging.jsonc on staging Wrangler commands, including secret put and deploy. The root wrangler.jsonc retains a placeholder production database ID and is not the staging deployment target. The frontend commerce-api meta tag is still empty until an integrated staging checkout can be tested with approved catalog mappings and Stripe test credentials.
 
 ## Connect the services
 
