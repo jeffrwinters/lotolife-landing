@@ -1,0 +1,10 @@
+[
+  {
+    "id": "mwbp-heavyweight",
+    "approved": false,
+    "artworkApproved": false,
+    "variants": [
+      {"id":"navy-m","name":"Navy / M","syncVariantId":0,"priceCents":0,"approved":false,"available":false}
+    ]
+  }
+]

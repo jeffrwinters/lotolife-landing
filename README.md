@@ -25,3 +25,6 @@ The product/category illustrations, story illustration, and favicon are original
 Run `node --check app.js`. Desktop and narrow-width Chrome browser checks cover filtering, search reset, empty favorites, favorite persistence after reload, product color/size controls, dialog close with Escape and focus return, mobile menu closing on navigation, loaded imagery, and no document/dialog horizontal overflow at 390 and 320 pixel widths. These checks do not establish physical iPhone/Safari compatibility or checkout behavior (checkout is not implemented).
 
 For the dealer catalog, also run `node --check gear-catalog.js`. Verify ten listing cards, brand filter counts of three and seven, expanded product details, and mobile layout. Dealer catalog verification on November 25, 2026 passed these checks at desktop and 390px Chrome viewport, with no console errors; no physical mobile device or payment flow was tested.
+
+## Printful commerce implementation
+The development branch adds LOTO Life / Midwest Boat Party filters, a bag and delivery quote flow, and a Worker/D1 backend for Stripe checkout and Printful draft orders. Checkout is disabled by default. See commerce/README.md for setup, tests, catalog approval and launch gates. No service credentials or real SKU prices are bundled.

@@ -1,0 +1,23 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {catalog, filterProducts, isSellable, publicCatalog} from '../shared/catalog.js';
+
+test('brand, category and search combine without dropping the existing LOTO IDs', () => {
+  assert.deepEqual(filterProducts(catalog, {brand:'lotolife', category:'tees', search:'last light'}).map(p=>p.id), ['last-light']);
+  assert.equal(filterProducts(catalog, {brand:'mwbp', category:'tees', search:'heavyweight'}).length, 1);
+  assert.equal(filterProducts(catalog, {brand:'mwbp', category:'hats', search:'heavyweight'}).length, 0);
+  assert.ok(catalog.find(p=>p.id==='cove-club'));
+  assert.ok(catalog.find(p=>p.id==='mwbp-heavyweight'));
+});
+test('unverified legacy records and concepts cannot be sold', () => {
+  for (const p of catalog) assert.equal(isSellable(p), false);
+  const valid = {approved:true, artworkApproved:true, id:'ready', variants:[{id:'v1',syncVariantId:123,priceCents:2800,approved:true,available:true}]};
+  assert.equal(isSellable(valid), true);
+  for (const patch of [{approved:false},{artworkApproved:false},{variants:[]},{variants:[{...valid.variants[0],priceCents:0}]},{variants:[{...valid.variants[0],syncVariantId:null}]}]) assert.equal(isSellable({...valid,...patch}),false);
+});
+test('public catalog hides fulfillment identifiers and internal approval notes', () => {
+  const result=publicCatalog([{...catalog[0], internalNote:'private',variants:[{id:'v',syncVariantId:999,priceCents:2500,approved:true,available:true}]}]);
+  assert.equal(JSON.stringify(result).includes('syncVariantId'),false);
+  assert.equal(JSON.stringify(result).includes('private'),false);
+  assert.equal(result[0].sellable,false);
+});

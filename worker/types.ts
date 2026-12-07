@@ -1,0 +1,11 @@
+export type Variant={id:string;name:string;syncVariantId:number;priceCents:number;approved:boolean;available:boolean};
+export type Product={id:string;name:string;brand:string;category:string;approved:boolean;artworkApproved:boolean;variants:Variant[]};
+export type Recipient={name:string;address1:string;address2?:string;city:string;state_code:string;country_code:string;zip:string};
+export type Item={productId:string;variantId:string;name:string;quantity:number;priceCents:number;syncVariantId:number};
+export type Shipment={carrier?:string;tracking_number?:string;tracking_url?:string;shipped_at?:number};
+export type PrintfulOrder={id:number;external_id:string;status:string;shipments?:Shipment[]};
+export type Session={id:string;url?:string|null;metadata?:{order_id?:string}|null;payment_status:string;status?:string|null;amount_subtotal?:number|null;currency?:string|null;livemode:boolean;payment_intent?:unknown};
+export type Order={id:string;tokenHash:string;createdAt:number;expiresAt:number;state:'pending'|'paid'|'draft'|'review'|'expired'|'submitted'|'shipped'|'canceled';items:Item[];recipient:Recipient;subtotalCents:number;shippingCents:number;shippingId:string;shippingName:string;sessionId?:string;checkoutUrl?:string;printfulId?:number;providerStatus?:string;shipments?:Shipment[];error?:string;paidAt?:number;lastCheckedAt?:number};
+export interface Store {insert(order:Order):Promise<void>;get(id:string):Promise<Order|null>;bySession(id:string):Promise<Order|null>;save(order:Order):Promise<void>;claim(id:string,now:number):Promise<boolean>;release(id:string):Promise<void>;candidates():Promise<Order[]>;attention():Promise<Order[]>;rateLimit(key:string,now:number,max:number):Promise<boolean>;}
+export interface Providers {validateVariants(items:Item[]):Promise<void>;shipping(items:Item[],recipient:Recipient):Promise<{id:string;name:string;rateCents:number}>;createCheckout(order:Order):Promise<Session>;session(id:string):Promise<Session>;findOrder(id:string):Promise<PrintfulOrder|null>;createDraft(order:Order):Promise<PrintfulOrder>;printfulOrder(id:number):Promise<PrintfulOrder>;}
+export class HttpError extends Error {status:number;constructor(status:number,message:string){super(message);this.status=status;}}

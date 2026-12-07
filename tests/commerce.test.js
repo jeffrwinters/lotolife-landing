@@ -1,0 +1,24 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Window} from 'happy-dom';
+import fs from 'node:fs/promises';
+import {initCommerce} from '../commerce.js';
+async function page(){const w=new Window({url:'http://localhost:4173/'});w.document.write(await fs.readFile(new URL('../index.html',import.meta.url),'utf8'));for(const d of w.document.querySelectorAll('dialog')){d.showModal=function(){this.open=true;};d.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};}return w;}
+const product={id:'cove-club',name:'The Cove Club Tee',sellable:true,variants:[{id:'natural-m',name:'Natural / M',priceCents:2800}]};
+test('unconfigured storefront makes no requests and does not collect shipping details',async()=>{
+ const w=await page();let calls=0;await initCommerce({window:w,fetcher:async()=>{calls++;throw Error('unexpected');}});
+ w.document.querySelector('#open-cart').click();assert.equal(calls,0);assert.equal(w.document.querySelector('#cart-content form'),null);assert.match(w.document.querySelector('#cart-content').textContent,/not open/);await w.happyDOM.close();
+});
+test('approved options enter bag, server quote is shown, checkout submits only quote ID',async()=>{
+ const w=await page();w.document.querySelector('meta[name="commerce-api"]').content='http://localhost:8787';const requests=[];let destination;
+ await initCommerce({window:w,navigate:url=>destination=url,fetcher:async(url,opts)=>{requests.push({url,body:opts?.body&&JSON.parse(opts.body)});return Response.json(url.endsWith('/catalog')?{enabled:true,products:[product]}:url.endsWith('/quote')?{id:'order-1',token:'secret-capability',subtotalCents:2800,shippingCents:600,shippingName:'Standard'}:{url:'https://checkout.stripe.com/c/pay/test'});}});
+ const slot=w.document.createElement('div');slot.dataset.purchase='cove-club';w.document.body.append(slot);w.document.dispatchEvent(new w.CustomEvent('product-opened',{detail:{id:'cove-club'}}));await w.happyDOM.whenAsyncComplete();
+ slot.querySelector('button').click();assert.equal(w.document.querySelector('#cart-count').textContent,'1');w.document.querySelector('#open-cart').click();
+ const form=w.document.querySelector('#cart-content form');for(const [k,v] of Object.entries({name:'Test Buyer',address1:'123 Test St',city:'Chicago',state_code:'IL',zip:'60601'}))form.elements.namedItem(k).value=v;
+ form.dispatchEvent(new w.Event('submit',{cancelable:true}));await w.happyDOM.whenAsyncComplete();assert.match(w.document.querySelector('#quote-result').textContent,/34\.00/);
+ w.document.querySelector('#proceed-checkout').click();await w.happyDOM.whenAsyncComplete();assert.deepEqual(requests.at(-1).body,{quoteId:'order-1'});assert.equal(destination,'https://checkout.stripe.com/c/pay/test');assert.equal(w.sessionStorage.getItem('lotolife.order.order-1'),'secret-capability');assert.equal(w.sessionStorage.getItem('lotolife.cart.v1').includes('123 Test'),false);
+ await w.happyDOM.close();
+});
+test('unavailable products never expose add-to-bag controls',async()=>{
+ const w=await page();w.document.querySelector('meta[name="commerce-api"]').content='http://localhost:8787';await initCommerce({window:w,fetcher:async()=>Response.json({enabled:true,products:[{...product,sellable:false}]})});const slot=w.document.createElement('div');slot.dataset.purchase='cove-club';w.document.body.append(slot);w.document.dispatchEvent(new w.CustomEvent('product-opened',{detail:{id:'cove-club'}}));await w.happyDOM.whenAsyncComplete();assert.equal(slot.querySelector('button'),null);await w.happyDOM.close();
+});

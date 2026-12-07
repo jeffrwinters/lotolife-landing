@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lotolife-commerce",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  "observability": {"enabled": true, "head_sampling_rate": 1},
+  "vars": {"SITE_ORIGIN": "https://lotolife.us", "CHECKOUT_ENABLED": "false", "PAYMENT_MODE": "test", "PRINTFUL_STORE_ID": ""},
+  "d1_databases": [{"binding": "DB", "database_name": "lotolife-commerce", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations"}],
+  "triggers": {"crons": ["*/5 * * * *"]}
+}
