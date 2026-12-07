@@ -1,6 +1,6 @@
 # LOTO Life commerce setup
 
-The implementation offers both LOTO Life and Midwest Boat Party. Two approved products and fifteen variants are mapped to Printful manual/API store 19194950. The staging checkout is connected to the approved PayPal sandbox and tested through draft fulfillment; live checkout remains blocked. Printful, operator and dedicated PayPal sandbox secrets are installed in Cloudflare staging; the former Stripe connection has been removed. Production lotolife.us and the legacy BigCommerce store remain unchanged; live payments are not activated.
+The implementation offers both LOTO Life and Midwest Boat Party. Two approved products and fifteen variants are mapped to Printful manual/API store 19194950. The staging checkout is connected to the approved PayPal sandbox and tested through draft fulfillment; live checkout remains blocked. Printful, operator and dedicated PayPal sandbox secrets are installed in Cloudflare staging; the former Stripe connection has been removed. The public lotolife.us storefront is being deployed for owner testing with the existing sandbox API; live payments are not activated and the legacy BigCommerce store is unchanged.
 
 ## Current Stripe connection: disconnected
 
@@ -32,7 +32,7 @@ Apply the local schema with `npx wrangler d1 migrations apply lotolife-commerce 
 
 ## Staging deployment
 
-The integrated staging storefront and API are at https://lotolife-commerce-staging.jeff-r-winters.workers.dev. Configuration is wrangler.staging.jsonc; migrations are applied to isolated D1. The prepared catalog contains eleven listings and fifteen approved variants, enabled for sandbox checkout only. PAYMENT_PROVIDER=paypal and PAYMENT_MODE=test. A visible staging banner, noindex headers and robots rules identify the test environment.
+The staging API and webhook remain at https://lotolife-commerce-staging.jeff-r-winters.workers.dev. For public testing, SITE_ORIGIN is https://lotolife.us, so checkout requests and PayPal returns use the public storefront. The staging hostname is no longer the checkout frontend. Configuration is wrangler.staging.jsonc; migrations are applied to isolated D1. The prepared catalog contains eleven listings and fifteen approved variants, enabled for sandbox checkout only. PAYMENT_PROVIDER=paypal and PAYMENT_MODE=test. A visible staging banner, noindex headers and robots rules identify the test environment.
 
 Wrangler automatically runs npm run build:staging before deployment. The build copies only an explicit public file list and image assets into dist/storefront; backend code, provider mappings, dotfiles and secrets are excluded. The generated frontend uses the staging API origin. Source index.html retains its empty production API setting. Static assets and /api/* are served by the same staging Worker.
 
@@ -94,3 +94,9 @@ Set `CHECKOUT_ENABLED=false` to stop new quotes and sessions. Keep webhooks and 
 ## Sources
 
 [Printful API](https://developers.printful.com/docs/), [manual/API stores](https://help.printful.com/hc/en-us/articles/50262225690257-How-do-I-create-and-use-a-manual-order-API-store), [Stripe fulfillment](https://docs.stripe.com/checkout/fulfillment), [Cloudflare Worker best practices](https://developers.cloudflare.com/workers/best-practices/).
+
+## Public sandbox testing deployment — December 7, 2026
+
+Owner authorized publication for testing. GitHub Pages uses the Actions-built dist/public-test allowlist, not the repository root. The domain is preserved, a visible TEST MODE banner states no real charges or fulfillment release, and robots/noindex rules discourage indexing. Only the two approved products are sellable in sandbox; live checkout remains blocked in code. 72 automated tests and type/syntax checks passed before deployment. Staging credentials remain in staging.
+
+Rollback: restore the prior Pages deployment or revert the public-deployment commit and run the Pages workflow. CHECKOUT_ENABLED=false in the staging Worker stops new quotes/checkouts without deleting existing orders or webhooks. Restore SITE_ORIGIN to the staging URL only when moving frontend testing back there.

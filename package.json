@@ -8,7 +8,8 @@
     "dev:api": "wrangler dev",
     "types": "wrangler types --strict-vars=false",
     "build:api": "wrangler deploy --dry-run --outdir dist",
-    "build:staging": "node tools/build-staging-storefront.mjs"
+    "build:staging": "node tools/build-staging-storefront.mjs",
+    "build:public-test": "node tools/build-public-test-storefront.mjs"
   },
   "dependencies": {
     "stripe": "^23.2.0"
