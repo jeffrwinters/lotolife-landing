@@ -8,6 +8,20 @@ import {catalog,filterProducts} from '../shared/catalog.js';
 async function page(){const w=new Window({url:'http://localhost:4173/'});w.document.write(await fs.readFile(new URL('../index.html',import.meta.url),'utf8'));for(const d of w.document.querySelectorAll('dialog')){d.showModal=function(){this.open=true;};d.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};}return w;}
 const product={id:'cove-club',name:'The Cove Club Tee',sellable:true,variants:[{id:'natural-m',name:'Natural / M',priceCents:2800}]};
 
+test('PayPal return completes only the saved local order capability and ignores forged provider tokens',async()=>{
+ const w=await page();w.location.href='http://localhost:4173/?order=local&paypal=complete&token=FORGED';w.sessionStorage.setItem('lotolife.order.local','saved-capability');w.document.querySelector('meta[name="commerce-api"]').content='http://localhost:8787';const calls=[];
+ await initCommerce({window:w,fetcher:async(url,opts)=>{calls.push({url,body:opts?.body&&JSON.parse(opts.body)});return Response.json(url.endsWith('/catalog')?{enabled:true,paymentProvider:'paypal',products:[product]}:{state:'draft',shipments:[]});}});
+ assert.deepEqual(calls.find(c=>c.url.endsWith('/api/paypal/complete'))?.body,{orderId:'local',token:'saved-capability'});assert.match(w.document.querySelector('#cart-content').textContent,/reviewed before printing/);await w.happyDOM.close();
+});
+
+test('PayPal bag shows its merchant and redirects only to the matching sandbox checkout host',async()=>{
+ for(const url of ['https://www.sandbox.paypal.com/checkoutnow?token=PAYPAL123','https://www.paypal.com/checkoutnow?token=PAYPAL123','https://www.sandbox.paypal.com.evil.test/checkoutnow?token=PAYPAL123']){
+ const w=await page();w.document.querySelector('meta[name="commerce-api"]').content='http://localhost:8787';let destination;
+ await initCommerce({window:w,navigate:u=>destination=u,fetcher:async u=>Response.json(u.endsWith('/catalog')?{enabled:true,paymentProvider:'paypal',paymentMode:'test',products:[product]}:u.endsWith('/quote')?{id:'q',token:'cap',subtotalCents:2800,shippingCents:600,shippingName:'Standard'}:{url})});
+ const slot=w.document.createElement('div');slot.dataset.purchase='cove-club';w.document.body.append(slot);w.document.dispatchEvent(new w.CustomEvent('product-opened',{detail:{id:'cove-club'}}));slot.querySelector('button').click();w.document.querySelector('#open-cart').click();assert.match(w.document.querySelector('#cart-content').textContent,/Midwestboatparty LLC/);
+ const form=w.document.querySelector('form.shipping-form');for(const [k,v]of Object.entries({name:'Test',address1:'123 Test St',city:'Chicago',state_code:'IL',zip:'60601'}))form.elements.namedItem(k).value=v;form.dispatchEvent(new w.Event('submit',{cancelable:true}));await w.happyDOM.whenAsyncComplete();w.document.querySelector('#proceed-checkout').click();await w.happyDOM.whenAsyncComplete();assert.equal(destination,url.includes('paypal.com/checkoutnow')&&url.includes('www.sandbox.')?url:undefined);await w.happyDOM.close();}
+});
+
 test('choosing a prepared Navy variant updates the actual mockup and the item added to the bag',async()=>{
  const w=await page();w.document.querySelector('meta[name="commerce-api"]').content='http://localhost:8787';
  const code=(await fs.readFile(new URL('../app.js',import.meta.url),'utf8')).replace(/^import .*;$/m,'');

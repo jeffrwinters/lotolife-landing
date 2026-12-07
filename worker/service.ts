@@ -1,6 +1,6 @@
 import {isSellable} from '../shared/catalog.js';
 import {HttpError} from './types.ts';
-import type {Product,Providers,Store,Order,Recipient,Item,PrintfulOrder} from './types.ts';
+import type {Product,Providers,Store,Order,Recipient,Item,PrintfulOrder,Session} from './types.ts';
 export async function hash(value:string){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
 function requireThat(ok:unknown,message:string,status=400):asserts ok {if(!ok)throw new HttpError(status,message);}
 function parseRecipient(v:unknown):Recipient {
@@ -13,7 +13,9 @@ function parseRecipient(v:unknown):Recipient {
  if(r.address2){requireThat(typeof r.address2==='string'&&r.address2.length<=120,'Invalid address');result.address2=r.address2.trim();}
  return result as Recipient;
 }
-export function createService({store,providers,catalog,config,now=Date.now}:{store:Store;providers:Providers;catalog:Product[];config:{enabled:boolean;live:boolean};now?:()=>number}) {
+export function createService({store,providers,catalog,config,now=Date.now}:{store:Store;providers:Providers;catalog:Product[];config:{enabled:boolean;live:boolean;paymentProvider?:'stripe'|'paypal';paymentAccount?:string};now?:()=>number}) {
+ const provider=config.paymentProvider||'stripe';
+ function matches(o:Order){return (o.paymentProvider||'stripe')===provider&&(o.paymentAccount||'')===(config.paymentAccount||'')&&(o.paymentLive??config.live)===config.live;}
  function open(){requireThat(config.enabled,'Ordering is not open yet',503);}
  function itemsFrom(input:unknown):Item[]{
   requireThat(Array.isArray(input)&&input.length>0&&input.length<=10,'Choose 1–10 items');
@@ -52,28 +54,29 @@ export function createService({store,providers,catalog,config,now=Date.now}:{sto
   async quote(input:unknown){open();requireThat(input&&typeof input==='object','Invalid request');const v=input as Record<string,unknown>;requireThat(Object.keys(v).every(k=>['items','recipient'].includes(k)),'Invalid request');
    const items=itemsFrom(v.items);const recipient=parseRecipient(v.recipient);await providers.validateVariants(items);const rate=await providers.shipping(items,recipient);
    requireThat(Number.isSafeInteger(rate.rateCents)&&rate.rateCents>=0,'Shipping unavailable',502);
-   const token=crypto.randomUUID()+crypto.randomUUID();const o:Order={id:crypto.randomUUID().replaceAll('-',''),tokenHash:await hash(token),createdAt:now(),expiresAt:now()+15*60000,state:'pending',items,recipient,subtotalCents:items.reduce((a,i)=>a+i.priceCents*i.quantity,0),shippingCents:rate.rateCents,shippingId:rate.id,shippingName:rate.name};
+   const token=crypto.randomUUID()+crypto.randomUUID();const o:Order={paymentProvider:provider,paymentAccount:config.paymentAccount,paymentLive:config.live,id:crypto.randomUUID().replaceAll('-',''),tokenHash:await hash(token),createdAt:now(),expiresAt:now()+15*60000,state:'pending',items,recipient,subtotalCents:items.reduce((a,i)=>a+i.priceCents*i.quantity,0),shippingCents:rate.rateCents,shippingId:rate.id,shippingName:rate.name};
    await store.insert(o);return {id:o.id,token,subtotalCents:o.subtotalCents,shippingCents:o.shippingCents,shippingName:o.shippingName,expiresAt:o.expiresAt};
   },
-  async checkout(id:string){open();return locked(id,async o=>{requireThat(o.state==='pending'&&now()<o.expiresAt,'Quote expired. Request a new quote.',409);currentItems(o);await providers.validateVariants(o.items);
+  async checkout(id:string){open();return locked(id,async o=>{requireThat(matches(o),'Payment account changed. Request a new quote.',409);requireThat(o.state==='pending'&&now()<o.expiresAt,'Quote expired. Request a new quote.',409);currentItems(o);await providers.validateVariants(o.items);
    if(o.sessionId&&o.checkoutUrl)return {url:o.checkoutUrl,sessionId:o.sessionId};
    const rate=await providers.shipping(o.items,o.recipient);requireThat(rate.id===o.shippingId&&rate.rateCents===o.shippingCents,'Shipping changed. Request a new quote.',409);
    const s=await providers.createCheckout(o);requireThat(s.url&&s.id&&s.metadata?.order_id===o.id,'Checkout unavailable',502);o.sessionId=s.id;o.checkoutUrl=s.url;await store.save(o);return {url:s.url,sessionId:s.id};});
   },
-  async receivePayment(sessionId:string){const known=await store.bySession(sessionId);if(!known)return;
-   return locked(known.id,async o=>{if(o.state==='canceled'||o.state==='review'||(o.paidAt&&o.state!=='paid'))return;const s=await providers.session(sessionId);
+  async receivePayment(sessionId:string){const known=await store.bySession(sessionId);if(!known||!matches(known))return;
+   return locked(known.id,async o=>{if(o.state==='canceled'||o.state==='review'||(o.paidAt&&o.state!=='paid'))return;let s:Session;try{s=await providers.session(sessionId,o);}catch(error){if(error instanceof HttpError&&error.status===409){o.state='review';o.error='payment_mismatch';await store.save(o);return;}throw error;}
+    if(s.refunded){o.state='review';o.error='payment_refunded';await store.save(o);return;}
     if(s.payment_status!=='paid'){if(s.status==='expired'&&!o.paidAt)o.state='expired';o.lastCheckedAt=now();await store.save(o);return;}
     const totals=s.total_details;
-    if(s.refunded){o.state='review';o.error='payment_refunded';await store.save(o);return;}
     if(s.id!==o.sessionId||s.metadata?.order_id!==o.id||s.amount_subtotal!==o.subtotalCents||s.currency!=='usd'||s.livemode!==config.live||!totals||totals.amount_shipping!==o.shippingCents||totals.amount_discount!==0||typeof totals.amount_tax!=='number'||!Number.isSafeInteger(totals.amount_tax)||totals.amount_tax<0||s.amount_total!==o.subtotalCents+o.shippingCents+totals.amount_tax){o.state='review';o.error='payment_mismatch';await store.save(o);return;}
     o.paidAt ||= now();o.state='paid';await store.save(o);await submit(o);
    }).catch(error=>{if(error instanceof HttpError&&error.status===409)return;throw error;});
   },
+  async complete(id:string,token:string){const o=await store.get(id);requireThat(o&&token&&await hash(token)===o.tokenHash,'Order not found',404);requireThat(matches(o)&&provider==='paypal','Payment account changed',409);if(o.sessionId)await this.receivePayment(o.sessionId);return this.status(id,token);},
   async status(id:string,token:string){const o=await store.get(id);requireThat(o&&token&&await hash(token)===o.tokenHash,'Order not found',404);return {id:o.id,state:o.state,shipments:o.shipments||[],needsAttention:['review','paid','hold'].includes(o.state)};},
   async hold(id:string){return locked(id,async o=>{requireThat(o.state!=='pending'&&o.state!=='expired'&&o.state!=='shipped','This order cannot be stopped here. Check provider dashboards.',409);o.state='canceled';o.error='operator_stopped';await store.save(o);return {id:o.id,state:o.state};});},
   async reconcile(){const started=Date.now();for(const o of await store.candidates(now())){
    if(Date.now()-started>45000)break;
-   try{if(['pending','paid'].includes(o.state)&&o.sessionId){await this.receivePayment(o.sessionId);}else if(o.state==='pending'&&now()>o.expiresAt){await locked(o.id,async x=>{if(x.state==='pending'&&!x.sessionId){x.state='expired';await store.save(x);}});}else if(o.printfulId){await locked(o.id,async x=>{if(!['draft','submitted','hold','partial'].includes(x.state))return;applyPrintful(x,await providers.printfulOrder(x.printfulId!));delete x.retryAfter;await store.save(x);});}}catch{try{await locked(o.id,async x=>{x.lastCheckedAt=now();x.retryAfter=now()+300000;await store.save(x);});}catch{/* Another worker owns the lease; it will persist its result. */}}
+   try{if(['pending','paid'].includes(o.state)&&o.sessionId&&!matches(o)){await locked(o.id,async x=>{if(['pending','paid'].includes(x.state)&&!matches(x)){x.state='review';x.error='payment_account_changed';await store.save(x);}});}else if(['pending','paid'].includes(o.state)&&o.sessionId){await this.receivePayment(o.sessionId);}else if(o.state==='pending'&&now()>o.expiresAt){await locked(o.id,async x=>{if(x.state==='pending'&&!x.sessionId){x.state='expired';await store.save(x);}});}else if(o.printfulId){await locked(o.id,async x=>{if(!['draft','submitted','hold','partial'].includes(x.state))return;applyPrintful(x,await providers.printfulOrder(x.printfulId!));delete x.retryAfter;await store.save(x);});}}catch{try{await locked(o.id,async x=>{x.lastCheckedAt=now();x.retryAfter=now()+300000;await store.save(x);});}catch{/* Another worker owns the lease; it will persist its result. */}}
   }},
   async attention(){return (await store.attention()).map(o=>({id:o.id,state:o.state,error:o.error,printfulId:o.printfulId,createdAt:o.createdAt}));}
  };

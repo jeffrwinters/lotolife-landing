@@ -7,6 +7,19 @@ import {database} from './helpers.js';
 const env={SITE_ORIGIN:'https://lotolife.us',CHECKOUT_ENABLED:'false',PAYMENT_MODE:'test',PRINTFUL_STORE_ID:'',STRIPE_SECRET_KEY:'sk_test_fake',STRIPE_WEBHOOK_SECRET:'whsec_test',ADMIN_TOKEN:'a'.repeat(64)};
 function setup(){const store=new D1Store(database());return {store,env:{...env,DB:store.db}};}
 
+test('PayPal sandbox requires its own complete configuration and live tax remains blocked',async()=>{
+ const f=setup(),base={...f.env,PAYMENT_PROVIDER:'paypal',CHECKOUT_ENABLED:'true',PRINTFUL_TOKEN:'pf',PRINTFUL_STORE_ID:'19194950',PAYPAL_CLIENT_ID:'client',PAYPAL_CLIENT_SECRET:'secret',PAYPAL_MERCHANT_ID:'MERCHANT',PAYPAL_WEBHOOK_ID:'WEBHOOK'};
+ for(const [patch,want] of [[{},true],[{PAYPAL_CLIENT_ID:''},false],[{PAYPAL_CLIENT_SECRET:''},false],[{PAYPAL_MERCHANT_ID:''},false],[{PAYPAL_WEBHOOK_ID:''},false]]){const r=await handleRequest(new Request('https://api.test/api/catalog'),{...base,...patch});const data=await r.json();assert.equal(data.enabled,want);assert.equal(data.paymentProvider,'paypal');}
+ const live=await handleRequest(new Request('https://api.test/api/catalog'),{...base,PAYMENT_MODE:'live'});assert.equal(live.status,503);
+});
+test('PayPal completion requires origin, capability and configured signature headers',async(t)=>{
+ const f=setup(),configured={...f.env,PAYMENT_PROVIDER:'paypal',PAYPAL_CLIENT_ID:'client',PAYPAL_CLIENT_SECRET:'secret',PAYPAL_MERCHANT_ID:'MERCHANT',PAYPAL_WEBHOOK_ID:'WEBHOOK'};let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;throw Error('unexpected network');});
+ const req=(path,body,origin=f.env.SITE_ORIGIN)=>new Request('https://api.test'+path,{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
+ assert.equal((await handleRequest(req('/api/paypal/complete',{orderId:'unknown',token:'wrong'}),configured)).status,404);
+ assert.equal((await handleRequest(req('/api/paypal/complete',{orderId:'unknown',token:'wrong'},'https://evil.test'),configured)).status,403);
+ assert.equal((await handleRequest(req('/api/webhooks/paypal',{}),configured)).status,400);assert.equal(calls,0);
+});
+
 test('checkout accepts restricted server keys only in their matching payment mode',async()=>{
  const f=setup();
  for(const [mode,key,expected] of [['test','sk_test_fake',true],['test','rk_test_fake',true],['live','sk_live_fake',true],['live','rk_live_fake',true],['test','rk_live_fake',false],['live','rk_test_fake',false],['test','pk_test_fake',false],['test','sk_test_',false]]){

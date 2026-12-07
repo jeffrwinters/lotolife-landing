@@ -113,7 +113,8 @@
     "shore-leave"
   ],
   "remainingLaunchWork": [
-    "Create and verify a separate LOTO Life Stripe account, install scoped test credentials and webhook, and rerun checkout. Never reuse Anchorrides.",
+    "Finish dedicated PayPal sandbox app/webhook setup and real browser test to one Printful draft.",
+    "Implement live tax calculation and confirm merchant tax treatment before enabling PayPal live checkout.",
     "Verify merchant business, tax and customer support configuration before live payments.",
     "Owner must complete Stripe business activation and confirm applicable tax registrations; no registrations were asserted or created during test setup.",
     "Publish reviewed shipping, returns and privacy terms, support contact details, receipt settings, retention rules and operator notifications.",
@@ -155,5 +156,21 @@
       "LOTO-only test webhook we_1UjsViROGpuv0YPde6nwEf4Y disabled"
     ],
     "next": "Owner must create a separate LOTO Life Stripe account. Configure new scoped test credentials and webhook, then repeat test checkout before live setup."
+  },
+  "paypalConnection": {
+    "status": "implementation_prepared_awaiting_sandbox_setup",
+    "merchantBusiness": "Midwestboatparty LLC",
+    "approvedByOwner": true,
+    "checkoutEnabled": false,
+    "guestCheckoutObserved": true,
+    "receivingLimitObserved": "No limit",
+    "statementNames": [
+      "MWBP",
+      "MIDWEST BOAT PARTY"
+    ],
+    "expandedCardFields": "Additional business onboarding required; approval not confirmed",
+    "sandboxApp": "Pending sign-in and action-time credential approval",
+    "livePayments": "Blocked until actual tax implementation and launch gates are completed",
+    "realPayPalTest": "Not yet run"
   }
 }

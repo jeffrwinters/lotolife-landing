@@ -6,6 +6,18 @@ The implementation offers both LOTO Life and Midwest Boat Party. Two approved pr
 
 The owner confirmed that account acct_1UjsMNROGpuv0YPd is Anchorrides, an unrelated charter platform account. It must not receive LOTO Life payments. Staging checkout is now disabled, both Stripe secrets were removed from the Worker, the LOTO-only restricted key was expired, and webhook we_1UjsViROGpuv0YPde6nwEf4Y was disabled. Other Anchorrides credentials were not modified. Printful products, artwork, prices and operator access remain prepared. The successful test below is historical evidence only. A separate owner-created LOTO Life Stripe account, new scoped test credentials/webhook and a repeat test are required before payment setup can continue. No live LOTO Life payments were processed.
 
+## PayPal checkout preparation — December 7, 2026
+
+The owner approved reusing Midwestboatparty LLC's PayPal Business account for LOTO Life. The account review found PayPal account optional enabled, no receiving limit shown, and standard Checkout setup available. Expanded/custom card fields led to additional business onboarding and are not treated as approved. Current statement names are MWBP / MIDWEST BOAT PARTY; the bag explicitly identifies Midwestboatparty LLC as seller. No global merchant branding or account settings were changed.
+
+The new adapter uses PayPal Orders v2 hosted approval with fixed provided shipping, server prices and stable request IDs. Provider, merchant and mode are bound to each quote. Verified webhooks use the official signature-postback API; the return flow sends only the local order ID and its saved capability. The server fetches the order and validates merchant, references, address, currency, totals and final completed capture before creating a Printful draft. Approved orders are captured with an idempotent request ID. Duplicate returns/webhooks and accepted-but-lost responses are covered by automated tests. Stale sessions from a disconnected provider/account move to operator review.
+
+PAYMENT_PROVIDER=paypal selects the new adapter. Required staging secrets are PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET; PAYPAL_MERCHANT_ID and PAYPAL_WEBHOOK_ID identify the dedicated sandbox merchant/app webhook. Register /api/webhooks/paypal for CHECKOUT.ORDER.APPROVED and PAYMENT.CAPTURE.COMPLETED, PENDING, DENIED, REFUNDED and REVERSED as available in the developer dashboard. Only verified events are processed and current order data is fetched from the fixed sandbox API. Credentials and recipient data must never be logged.
+
+Current operational state: code and automated tests are prepared, staging checkout remains disabled, and sandbox app credentials/webhook plus the real browser test are pending PayPal sign-in. Do not describe the historical Stripe payment as a PayPal test. No live PayPal order or payment has been created.
+
+Live PayPal is deliberately blocked by the adapter until tax calculation is implemented and the merchant confirms applicable registrations/treatment. Sandbox uses explicit $0 tax for integration testing; this is not live tax advice. Shipping/returns/privacy terms, support and receipt/notification configuration and physical Safari testing remain launch gates. Use a dedicated sandbox app for this site rather than modifying legacy PayPal credentials or account-wide IPN settings. Printful orders remain drafts for manual review.
+
 ## Local verification
 
 Use Node 24.6 or newer. Run `npm ci`, `npm run types`, `npm test`, `npm run check` and `npm run build:api`. Type generation uses Wrangler's current generated runtime definitions. Tests use real SQLite for order persistence and provider fixtures at the network boundary. They do not establish live Stripe/Printful account readiness.
