@@ -1,0 +1,213 @@
+{
+  "preparedOn": "2026-12-06",
+  "currency": "USD",
+  "printfulStoreId": 19194950,
+  "productionCheckoutEnabled": false,
+  "stagingTestCheckoutEnabled": true,
+  "note": "Preparation record only; this file does not activate runtime listings. Shipping and tax are additional. Production cost gaps exclude processing fees, provider taxes, seasonal surcharges, returns and overhead.",
+  "products": [
+    {
+      "id": "mwbp-heavyweight",
+      "name": "MWBP Heavyweight Tee",
+      "brand": "mwbp",
+      "printfulProductId": 505176864,
+      "garment": "Gildan 5000",
+      "technique": "DTG",
+      "colors": [
+        "Black",
+        "Navy"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "variantCount": 10,
+      "approvedPriceCentsBySize": {
+        "S": 2800,
+        "M": 2800,
+        "L": 2800,
+        "XL": 2800,
+        "2XL": 3000
+      },
+      "observedProductionCostCentsBySize": {
+        "S": 944,
+        "M": 944,
+        "L": 944,
+        "XL": 944,
+        "2XL": 1144
+      },
+      "priceApproval": "User approved exact retail prices in this conversation on December 6, 2026; saved prices verified in Printful.",
+      "artwork": "Recovered MWBP-Logo---No-Prop.png saved design, front placement, 10.80 by 3.67 inches, Printful reports Good / 333 DPI. User approved the actual Black/Navy Printful mockups and this placement on December 6, 2026.",
+      "readiness": "Approved and mapped: ten active synced variants with pinned garment and print-file fingerprints, retail prices and actual Printful sales mockups. Enabled for staging test checkout."
+    },
+    {
+      "id": "loto-classic-racerback",
+      "name": "LOTO Life Classic Racerback Tank",
+      "brand": "lotolife",
+      "printfulProductId": 505175217,
+      "printfulTemplateId": 53772647,
+      "garment": "Next Level 6733",
+      "technique": "DTG",
+      "colors": [
+        "Vintage Royal"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "variantCount": 5,
+      "approvedPriceCents": 3200,
+      "observedProductionCostCents": 1691,
+      "priceApproval": "User approved $32 for XS–XL in this conversation on December 6, 2026; saved prices verified in Printful.",
+      "artwork": "Existing owner template with LOTO Life oval lake logo; this is distinct from the six new storefront design concepts.",
+      "readiness": "User approved actual Vintage Royal Printful mockup and placement on December 6, 2026. Five active synced variants mapped with pinned garment and print-file fingerprints, retail prices and actual sales mockup. Enabled for staging test checkout."
+    }
+  ],
+  "researchedNotActivated": [
+    {
+      "id": "mwbp-cap",
+      "legacyProductId": 244409837,
+      "garment": "Yupoong 6245CM",
+      "observedProductionCostCents": 1494,
+      "proposedPriceCents": 3400,
+      "priceApproved": false,
+      "note": "Embroidery and digitization charges must be verified for the new store."
+    },
+    {
+      "id": "mwbp-hoodie",
+      "legacyProductId": 231977724,
+      "garment": "Cotton Heritage M2580",
+      "observedProductionCostRangeCents": [
+        2989,
+        3189
+      ],
+      "proposedPriceCents": 5800,
+      "priceApproved": false,
+      "note": "Legacy retail $31.80–$32 leaves almost no production-cost gap; do not reuse it."
+    },
+    {
+      "id": "mwbp-racerback",
+      "legacyProductId": 244438767,
+      "garment": "Next Level 6733",
+      "observedProductionCostRangeCents": [
+        1691,
+        1725
+      ],
+      "proposedPriceCents": 3200,
+      "priceApproved": false,
+      "note": "Many legacy colors are discontinued; reselect current available variants."
+    }
+  ],
+  "otherPreviewIds": [
+    "cove-club",
+    "last-light",
+    "dockside",
+    "cove-crew",
+    "long-way-home",
+    "shore-leave"
+  ],
+  "remainingLaunchWork": [
+    "Implement live tax calculation and confirm merchant tax treatment before enabling PayPal live checkout.",
+    "Verify merchant business, tax and customer support configuration before live payments.",
+    "Publish reviewed shipping, returns and privacy terms, support contact details, receipt settings, retention rules and operator notifications.",
+    "Review Printful draft costs and delivery estimates before manual release: the combined PayPal test quoted $7.15 customer shipping, while the draft showed $7.55 merchant shipping and a later delivery estimate.",
+    "Prepare production print files and garment mappings for the six new LOTO design concepts before activating those products.",
+    "Merge/deploy the reviewed storefront and production API only after launch readiness is established."
+  ],
+  "stagingVerification": {
+    "date": "2026-12-06",
+    "stripeAccount": "acct_1UjsMNROGpuv0YPd",
+    "webhook": "we_1UjsViROGpuv0YPde6nwEf4Y",
+    "secretsInstalled": [
+      "PRINTFUL_TOKEN",
+      "ADMIN_TOKEN"
+    ],
+    "taxSetup": "Head office saved privately in Stripe; Clothing & Footwear txcd_30011000 configured and pinned per product. No registrations created. Test checkout tax was $0.00.",
+    "orderId": "4e6cc0a041e3426fa7bad8ad2a3e88a7",
+    "printfulDraftId": 193117919,
+    "payment": "Official Stripe test card succeeded for Navy 2XL tee: $30.00 plus $4.95 shipping, total $34.95. No real payment or fulfillment charge.",
+    "replay": "Original and manually resent checkout.session.completed event returned 200; operator endpoint retained exactly one draft with the same Printful ID.",
+    "responsive": "Desktop, 390px and 320px checked. Navy selection changes actual tee mockup; tank offers only Vintage Royal XS–XL. Physical Safari testing remains a launch check.",
+    "note": "Historical test evidence from the former account; no longer a connected or valid LOTO Life payment account."
+  },
+  "sources": {
+    "tee": "https://www.printful.com/dashboard/sync/update?id=505176864&filter[store]=19194950",
+    "tank": "https://www.printful.com/dashboard/sync/update?id=505175217&filter[store]=19194950",
+    "stripeFees": "https://stripe.com/pricing",
+    "stripeKeyHandling": "https://docs.stripe.com/keys-best-practices"
+  },
+  "stripeConnection": {
+    "status": "disconnected",
+    "previousAccount": "acct_1UjsMNROGpuv0YPd",
+    "previousName": "Anchorrides (formerly New business)",
+    "reason": "Owner confirmed charter platform account is unrelated to LOTO Life.",
+    "cleanup": [
+      "Staging checkout disabled and deployed",
+      "STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET removed from staging Worker",
+      "LOTO Life staging checkout restricted key expired in Stripe",
+      "LOTO-only test webhook we_1UjsViROGpuv0YPde6nwEf4Y disabled"
+    ],
+    "next": "No reconnection planned. Owner selected the existing Midwestboatparty LLC PayPal account; keep Anchorrides disconnected."
+  },
+  "paypalConnection": {
+    "status": "sandbox_connected_and_tested",
+    "merchantBusiness": "Midwestboatparty LLC",
+    "approvedByOwner": true,
+    "appName": "LOTO Life staging checkout",
+    "sandboxMerchantId": "V6EGVHLHMTR6E",
+    "sandboxWebhookId": "1R519094391675326",
+    "checkoutEnabled": true,
+    "mode": "test",
+    "guestCheckoutObserved": true,
+    "receivingLimitObserved": "No limit",
+    "statementNames": [
+      "MWBP",
+      "MIDWEST BOAT PARTY"
+    ],
+    "expandedCardFields": "Additional live business onboarding required; not activated",
+    "secretsInstalled": [
+      "PAYPAL_CLIENT_ID",
+      "PAYPAL_CLIENT_SECRET"
+    ],
+    "features": "Dedicated sandbox Merchant app. Payouts, subscriptions, vault, invoicing, disputes, expanded card/wallet extras and mobile SDK features disabled; one-time PayPal checkout retained.",
+    "webhookEvents": [
+      "CHECKOUT.ORDER.APPROVED",
+      "PAYMENT.CAPTURE.COMPLETED",
+      "PAYMENT.CAPTURE.PENDING",
+      "PAYMENT.CAPTURE.DENIED",
+      "PAYMENT.CAPTURE.REFUNDED",
+      "PAYMENT.CAPTURE.REVERSED"
+    ],
+    "livePayments": "Blocked until actual tax implementation and launch gates are completed"
+  },
+  "paypalSandboxVerification": {
+    "date": "2026-12-07",
+    "localOrderId": "519e7da99e204e258b9c275d02ade464",
+    "paypalOrderId": "5M302145KW840694Y",
+    "paypalCaptureId": "9AG736244A097381V",
+    "printfulDraftId": 193318037,
+    "items": [
+      "MWBP Heavyweight Tee Navy / 2XL $30.00",
+      "LOTO Life Classic Racerback Tank Vintage Royal / M $32.00"
+    ],
+    "subtotalCents": 6200,
+    "shippingCents": 715,
+    "taxCents": 0,
+    "totalCents": 6915,
+    "payment": "Sandbox buyer approved and captured successfully. No live funds used.",
+    "webhooks": "Approved and capture-completed events both show Success with HTTP 200 delivery. Manual resend requested for each; repeated browser completion and operator read retained one matching Printful draft.",
+    "events": [
+      "WH-94X66828MA0025210-6NG51616BD5632531",
+      "WH-4LP3051532493110D-9AP55867CF941140L"
+    ],
+    "cancellation": "Second sandbox checkout returned without payment, preserved bag selection and did not create a draft.",
+    "printful": "Dashboard verified both exact variants, fixture delivery address and saved-as-draft status. Merchant costs: production $28.35, shipping $7.55, provider tax $2.96, total $38.86. No fulfillment confirmation or charge.",
+    "checks": "71 tests and strict type/syntax checks passed. Runtime fix enabled fetch_redirect_error for strict PayPal API redirect protection."
+  }
+}

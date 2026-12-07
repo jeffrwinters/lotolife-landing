@@ -1,6 +1,9 @@
 'use strict';
 
 const colors = {
+  black: {name:'Black',hex:'#141313',ink:'#ffffff'},
+  'printful-navy': {name:'Navy',hex:'#1a2330',ink:'#ffffff'},
+  royal: {name:'Vintage Royal',hex:'#0e448e',ink:'#ffffff'},
   pine: { name: 'Pine', hex: '#34524a', ink: '#eee0b9' },
   natural: { name: 'Natural', hex: '#e6dcc8', ink: '#275047' },
   navy: { name: 'Lake navy', hex: '#334b5c', ink: '#e6c395' },
@@ -8,14 +11,8 @@ const colors = {
   mist: { name: 'Mist', hex: '#a6babc', ink: '#244b45' },
   oatmeal: { name: 'Oatmeal', hex: '#d6ccba', ink: '#314c43' }
 };
-const products = [
-  { id:'cove-club', name:'The Cove Club Tee', category:'tees', type:'Graphic tee', shape:'tee', art:'cove', tag:'The lake uniform', description:'A little cove-club energy. No membership required.', detail:'A sun-faded lake graphic, a familiar shoreline, and a reminder to take the long way back. This original design puts the lake state of mind front and center.', colors:['natural','pine','clay'] },
-  { id:'last-light', name:'The Last Light Tee', category:'tees', type:'Graphic tee', shape:'tee', art:'sunset', tag:'One more sunset', description:'For the days you wish would last a little longer.', detail:'Inspired by the last warm light on the water. A bold, retro sun-and-waves graphic in a mellow palette, made for a future everyday favorite.', colors:['navy','natural','pine'] },
-  { id:'dockside', name:'The Dockside Cap', category:'hats', type:'Cap concept', shape:'cap', art:'badge', tag:'Dock to downtown', description:'Lake state. Anywhere you go.', detail:'An understated LOTO Life badge on a classic cap silhouette. A low-key design direction for dock mornings and days away from the water.', colors:['oatmeal','pine','navy'] },
-  { id:'cove-crew', name:'The Afterglow Crew', category:'layers', type:'Crewneck concept', shape:'crew', art:'wordmark', tag:'After the sun goes down', description:'The lake-day feeling doesn’t end at sunset.', detail:'A simple, collegiate-inspired LOTO Life wordmark. We’re exploring a relaxed crewneck direction for cool mornings and the ride back to the dock.', colors:['oatmeal','navy','pine'] },
-  { id:'long-way-home', name:'The Long Way Home', category:'layers', type:'Long-sleeve concept', shape:'longsleeve', art:'cove', tag:'Take the scenic route', description:'A graphic for the one-more-cove crowd.', detail:'The Cove Club graphic, imagined on a long-sleeve silhouette. An easy layer concept that carries the lake-day spirit into the rest of the week.', colors:['mist','natural','navy'] },
-  { id:'shore-leave', name:'The Shore Leave Cap', category:'hats', type:'Cap concept', shape:'cap', art:'sunset', tag:'Off the clock', description:'Less hurry. More lake.', detail:'A warm sunset patch and a decidedly off-duty mood. This cap concept pairs our original sun-and-water artwork with a simple everyday shape.', colors:['pine','clay','oatmeal'] }
-];
+import {catalog as products, filterProducts} from './shared/catalog.js';
+
 const productById = new Map(products.map(p => [p.id,p]));
 const storageKey = 'lotolife.favorites.v1';
 let storageAvailable = true;
@@ -25,6 +22,7 @@ try {
   if (Array.isArray(stored)) favorites = new Set(stored.filter(id => productById.has(id)));
 } catch { storageAvailable = false; }
 let currentFilter = 'all';
+let currentBrand = 'all';
 let searchTerm = '';
 let selectedProduct = null;
 let selectedColor = null;
@@ -39,6 +37,7 @@ const statusRegion = document.querySelector('#site-status');
 const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
 
 function graphic(p,ink) {
+  if(p.art==='mwbp') return `<image href="assets/mwbp-mark.svg" x="184" y="183" width="132" height="66"/><g fill="${ink}" font-family="Arial,sans-serif" text-anchor="middle"><text x="250" y="275" font-size="15" font-weight="900">MIDWEST BOAT PARTY</text><text x="250" y="297" font-size="9" letter-spacing="2">LAKE OF THE OZARKS</text></g>`;
   if (p.art === 'cove') return `<g fill="none" stroke="${ink}" stroke-width="2"><path d="M165 210a85 85 0 0 1 170 0v83H165Z"/><circle cx="250" cy="192" r="29" fill="${ink}" stroke="none"/><path d="m172 226 35-21 30 18 29-18 60 26M175 243q19-10 38 0t38 0t38 0t38 0m-152 15q19-10 38 0t38 0t38 0t38 0m-152 15q19-10 38 0t38 0t38 0t38 0"/></g><g fill="${ink}" font-family="Arial,sans-serif" text-anchor="middle"><text x="250" y="318" font-size="27" font-weight="900" letter-spacing="2">COVE CLUB</text><text x="250" y="336" font-size="9" letter-spacing="3">LOTO LIFE · MISSOURI</text></g>`;
   if (p.art === 'sunset') return `<g fill="none" stroke="${ink}" stroke-width="3"><circle cx="250" cy="220" r="67"/><path d="M190 206h120m-125 13h130m-127 13h124m-118 13h112m-102 13h92m-80 13h68"/></g><g fill="${ink}" font-family="Arial,sans-serif" text-anchor="middle"><text x="250" y="194" font-size="20" font-weight="900">LOTO LIFE</text><text x="250" y="317" font-size="10" letter-spacing="3">CHASE THE LAST LIGHT</text></g>`;
   if (p.art === 'wordmark') return `<g fill="${ink}" font-family="Arial,sans-serif" text-anchor="middle"><text x="250" y="225" font-size="43" font-weight="900" letter-spacing="2">LOTO LIFE</text><path d="M185 247q16-16 32 0t32 0t32 0t32 0" fill="none" stroke="${ink}" stroke-width="3"/><text x="250" y="277" font-size="10" letter-spacing="3">A LAKE STATE OF MIND</text></g>`;
@@ -46,6 +45,7 @@ function graphic(p,ink) {
 }
 function artwork(p,colorKey=p.colors[0]) {
   const c = colors[colorKey];
+  if(p.mockups) return `<img src="${p.mockups[colorKey]}" alt="${p.name} Printful mockup in ${c.name}" width="800" height="800" loading="lazy">`;
   const id = 'fabric-' + (++artworkSerial);
   let shape;
   if (p.shape === 'cap') {
@@ -58,9 +58,9 @@ function artwork(p,colorKey=p.colors[0]) {
   return `<svg viewBox="0 0 500 470" role="img" aria-label="Illustrative ${p.name} mockup in ${c.name}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="${c.hex}"/><stop offset=".45" stop-color="${c.hex}"/><stop offset=".55" stop-color="${c.hex}"/><stop offset="1" stop-color="${c.hex}"/></linearGradient></defs>${shape}</svg>`;
 }
 function renderGrid() {
-  const visible = products.filter(p => (currentFilter==='all'||p.category===currentFilter) && `${p.name} ${p.description} ${p.type}`.toLowerCase().includes(searchTerm));
-  document.querySelector('#results-count').textContent = `${visible.length} ${visible.length===1?'concept':'concepts'} to explore`;
-  grid.innerHTML = visible.length ? visible.map(p => `<article class="product-card"><div class="product-art-wrap"><button type="button" class="product-view" data-open="${p.id}" aria-label="Preview ${p.name}">${artwork(p)}</button><span class="card-tag">${p.tag}</span><button type="button" class="card-save" data-save="${p.id}" aria-pressed="${favorites.has(p.id)}" aria-label="${favorites.has(p.id)?'Unsave':'Save'} ${p.name}">${heart}</button><span class="mockup-label">Concept mockup</span><span class="view-label">Take a closer look</span></div><div class="product-info"><div class="product-name-row"><button type="button" class="product-title" data-open="${p.id}">${p.name}</button><span class="product-kind">${p.type}</span></div><p class="product-description">${p.description}</p><div class="product-meta"><div class="swatches" aria-label="Concept colors: ${p.colors.map(c=>colors[c].name).join(', ')}">${p.colors.map(c=>`<span class="swatch" style="--swatch:${colors[c].hex}" aria-hidden="true"></span>`).join('')}</div><span class="preview-price">In development</span></div></div></article>`).join('') : '<div class="empty-state"><h3>Nothing in this cove.</h3><p>Try another search or explore the whole collection.</p><button type="button" data-reset>Show all concepts</button></div>';
+  const visible = filterProducts(products,{brand:currentBrand,category:currentFilter,search:searchTerm});
+  document.querySelector('#results-count').textContent = `${visible.length} ${visible.length===1?'design':'designs'} to explore`;
+  grid.innerHTML = visible.length ? visible.map(p => `<article class="product-card"><div class="product-art-wrap"><button type="button" class="product-view" data-open="${p.id}" aria-label="Preview ${p.name}">${artwork(p)}</button><span class="card-tag">${p.tag}</span><button type="button" class="card-save" data-save="${p.id}" aria-pressed="${favorites.has(p.id)}" aria-label="${favorites.has(p.id)?'Unsave':'Save'} ${p.name}">${heart}</button><span class="mockup-label">${p.prepared?'Printful mockup':p.brand==='mwbp'?'Brand preview':'Concept mockup'}</span><span class="view-label">Take a closer look</span></div><div class="product-info"><div class="product-name-row"><button type="button" class="product-title" data-open="${p.id}">${p.name}</button><span class="product-kind">${p.type}</span></div><p class="product-description">${p.description}</p><div class="product-meta"><div class="swatches" aria-label="${p.prepared?'Available':'Concept'} colors: ${p.colors.map(c=>colors[c].name).join(', ')}">${p.colors.map(c=>`<span class="swatch" style="--swatch:${colors[c].hex}" aria-hidden="true"></span>`).join('')}</div><span class="preview-price">${p.priceLabel||'In development'}</span></div></div></article>`).join('') : '<div class="empty-state"><h3>Nothing in this cove.</h3><p>Try another search or explore the whole collection.</p><button type="button" data-reset>Show all concepts</button></div>';
 }
 function persistFavorites() {
   try { localStorage.setItem(storageKey,JSON.stringify([...favorites])); storageAvailable = true; }
@@ -107,12 +107,13 @@ function openProduct(id) {
   selectedProduct = p;
   selectedColor = p.colors[0];
   selectedSize = 'M';
-  dialogContent.innerHTML = `<article class="product-detail"><div class="detail-art"><div id="detail-artwork">${artwork(p)}</div><span class="mockup-label">Illustrative concept · not a product photograph</span></div><div class="detail-copy"><p class="eyebrow">${p.type} · Collection preview</p><h2 id="dialog-title">${p.name}</h2><p class="detail-desc">${p.detail}</p><fieldset class="variant-fieldset"><legend>Explore a color</legend><div class="variant-options">${p.colors.map((c,i)=>`<label class="variant-option color-option"><input type="radio" name="concept-color" value="${c}" ${i===0?'checked':''}><span><i style="--swatch:${colors[c].hex}" aria-hidden="true"></i>${colors[c].name}</span></label>`).join('')}</div></fieldset>${p.shape==='cap'?'<p class="detail-note">Fit and sizing to be confirmed after sampling.</p>':`<fieldset class="variant-fieldset"><legend>Concept size options</legend><div class="variant-options">${['S','M','L','XL','2XL'].map(s=>`<label class="variant-option"><input type="radio" name="concept-size" value="${s}" ${s==='M'?'checked':''}><span>${s}</span></label>`).join('')}</div></fieldset>`}<button type="button" class="button button-forest detail-save" data-save="${p.id}" aria-pressed="${favorites.has(p.id)}">${favorites.has(p.id)?'Saved to your lake-day list':'Save this concept'}</button><p class="detail-note">Preview only. Final garment, colors, sizing, pricing, and availability will be confirmed before ordering opens. Favorites save the design, not a size or color reservation.</p><p class="detail-note" id="storage-note">${storageAvailable?'Your favorites stay in this browser. No account needed.':'Browser storage is unavailable. Favorites last for this visit only.'}</p></div></article>`;
+  dialogContent.innerHTML = `<article class="product-detail"><div class="detail-art"><div id="detail-artwork">${artwork(p)}</div><span class="mockup-label">${p.prepared?'Printful product mockup':'Illustrative concept · not a product photograph'}</span></div><div class="detail-copy"><p class="eyebrow">${p.brand==='mwbp'?'Midwest Boat Party':'LOTO Life'} · ${p.type}</p><h2 id="dialog-title">${p.name}</h2><p class="detail-desc">${p.detail}</p><fieldset class="variant-fieldset"><legend>${p.prepared?'View mockup color':'Explore a color'}</legend><div class="variant-options">${p.colors.map((c,i)=>`<label class="variant-option color-option"><input type="radio" name="concept-color" value="${c}" ${i===0?'checked':''}><span><i style="--swatch:${colors[c].hex}" aria-hidden="true"></i>${colors[c].name}</span></label>`).join('')}</div></fieldset>${p.prepared?`<p class="detail-note">Available sizes: ${p.sizes.join(', ')}. ${p.priceLabel}.</p>`:p.shape==='cap'?'<p class="detail-note">Fit and sizing to be confirmed after sampling.</p>':`<fieldset class="variant-fieldset"><legend>Concept size options</legend><div class="variant-options">${['S','M','L','XL','2XL'].map(s=>`<label class="variant-option"><input type="radio" name="concept-size" value="${s}" ${s==='M'?'checked':''}><span>${s}</span></label>`).join('')}</div></fieldset>`}<button type="button" class="button button-forest detail-save" data-save="${p.id}" aria-pressed="${favorites.has(p.id)}">${favorites.has(p.id)?'Saved to your lake-day list':'Save this concept'}</button><p class="detail-note">${p.prepared?'Printed on demand. Select your exact color and size in the order options when available. Shipping and tax are calculated at checkout.':'Preview only. Final garment, colors, sizing, pricing, and availability will be confirmed before ordering opens.'} Favorites save the design, not a size or color reservation.</p><div class="purchase-options" data-purchase="${p.id}"></div><p class="detail-note" id="storage-note">${storageAvailable?'Your favorites stay in this browser. No account needed.':'Browser storage is unavailable. Favorites last for this visit only.'}</p></div></article>`;
   showDialog('product');
+  document.dispatchEvent(new CustomEvent('product-opened',{detail:{id:p.id}}));
 }
 function renderSaved() {
   const saved = products.filter(p=>favorites.has(p.id));
-  dialogContent.innerHTML = `<div class="saved-dialog"><p class="eyebrow">Your lake-day list</p><h2 id="dialog-title">A few good favorites.</h2><p class="saved-explainer">${storageAvailable?'Saved on this device, in this browser. No account, email address, or payment details needed.':'Favorites are available for this visit only because browser storage is unavailable.'} These are collection concepts, not an order or reservation.</p>${saved.length?`<div class="saved-list">${saved.map(p=>`<article class="saved-row"><button type="button" class="saved-row-art" data-open="${p.id}" aria-label="Preview ${p.name}">${artwork(p)}</button><div><button type="button" class="saved-row-title" data-open="${p.id}">${p.name}</button><p>${p.type} · In development</p></div><button type="button" class="remove-saved" data-save="${p.id}" aria-label="Remove ${p.name} from favorites">Remove</button></article>`).join('')}</div>`:'<div class="empty-state"><h3>Your list is taking a little shore leave.</h3><p>Tap a heart in the collection to save a design you like.</p><button type="button" data-browse>Explore the concepts</button></div>'}</div>`;
+  dialogContent.innerHTML = `<div class="saved-dialog"><p class="eyebrow">Your lake-day list</p><h2 id="dialog-title">A few good favorites.</h2><p class="saved-explainer">${storageAvailable?'Saved on this device, in this browser. No account, email address, or payment details needed.':'Favorites are available for this visit only because browser storage is unavailable.'} Saved designs and products are not an order or reservation.</p>${saved.length?`<div class="saved-list">${saved.map(p=>`<article class="saved-row"><button type="button" class="saved-row-art" data-open="${p.id}" aria-label="Preview ${p.name}">${artwork(p)}</button><div><button type="button" class="saved-row-title" data-open="${p.id}">${p.name}</button><p>${p.type} · ${p.priceLabel||'In development'}</p></div><button type="button" class="remove-saved" data-save="${p.id}" aria-label="Remove ${p.name} from favorites">Remove</button></article>`).join('')}</div>`:'<div class="empty-state"><h3>Your list is taking a little shore leave.</h3><p>Tap a heart in the collection to save a design you like.</p><button type="button" data-browse>Explore the concepts</button></div>'}</div>`;
 }
 function closeDialog() { dialog.close(); }
 dialog.querySelector('.dialog-close').addEventListener('click',closeDialog);
@@ -154,6 +155,7 @@ function setFilter(filter) {
 }
 function resetFilters() {
   searchTerm='';
+  setBrand('all');
   document.querySelector('#collection-search').value='';
   setFilter('all');
 }
@@ -172,3 +174,14 @@ window.addEventListener('storage',event=>{
 });
 renderGrid();
 updateSaveButtons();
+
+function setBrand(brand) { currentBrand=brand; document.querySelectorAll('[data-brand]').forEach(button=>{const active=button.dataset.brand===brand;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});renderGrid();}
+
+document.addEventListener('product-variant-selected',event=>{
+  const {id,colorKey}=event.detail||{};
+  if(dialogView!=='product'||selectedProduct?.id!==id||!selectedProduct.mockups||!selectedProduct.colors.includes(colorKey))return;
+  selectedColor=colorKey;
+  document.querySelector('#detail-artwork').innerHTML=artwork(selectedProduct,colorKey);
+  statusRegion.textContent=`${selectedProduct.name} mockup in ${colors[colorKey].name}.`;
+});
+document.querySelectorAll('[data-brand]').forEach(button=>button.addEventListener('click',()=>setBrand(button.dataset.brand)));

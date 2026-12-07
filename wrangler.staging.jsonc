@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lotolife-commerce-staging",
+  "account_id": "9cfb8f1926bd79766aae29f8bf94a736",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "fetch_redirect_error"
+  ],
+  "upload_source_maps": true,
+  "assets": {
+    "directory": "dist/storefront",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "build": {
+    "command": "npm run build:staging"
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "vars": {
+    "SITE_ORIGIN": "https://lotolife.us",
+    "CHECKOUT_ENABLED": "true",
+    "PAYMENT_MODE": "test",
+    "PAYMENT_PROVIDER": "paypal",
+    "PAYPAL_MERCHANT_ID": "V6EGVHLHMTR6E",
+    "PAYPAL_WEBHOOK_ID": "1R519094391675326",
+    "PRINTFUL_STORE_ID": "19194950"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lotolife-commerce-staging",
+      "database_id": "55d2b7e8-577e-4b54-b427-12bc0957868a",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
+}

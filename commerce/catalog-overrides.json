@@ -1,0 +1,273 @@
+[
+  {
+    "id": "mwbp-heavyweight",
+    "approved": true,
+    "artworkApproved": true,
+    "variants": [
+      {
+        "id": "black-s",
+        "name": "Black / S",
+        "syncVariantId": 5698239461,
+        "catalogVariantId": 11546,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 362379860,
+            "hash": "e34fc59639e450ae8df3bf5318a311f8"
+          }
+        ],
+        "priceCents": 2800,
+        "approved": true,
+        "available": true,
+        "colorKey": "black"
+      },
+      {
+        "id": "black-m",
+        "name": "Black / M",
+        "syncVariantId": 5698239463,
+        "catalogVariantId": 11547,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 362379860,
+            "hash": "e34fc59639e450ae8df3bf5318a311f8"
+          }
+        ],
+        "priceCents": 2800,
+        "approved": true,
+        "available": true,
+        "colorKey": "black"
+      },
+      {
+        "id": "black-l",
+        "name": "Black / L",
+        "syncVariantId": 5698239465,
+        "catalogVariantId": 11548,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 362379860,
+            "hash": "e34fc59639e450ae8df3bf5318a311f8"
+          }
+        ],
+        "priceCents": 2800,
+        "approved": true,
+        "available": true,
+        "colorKey": "black"
+      },
+      {
+        "id": "black-xl",
+        "name": "Black / XL",
+        "syncVariantId": 5698239466,
+        "catalogVariantId": 11549,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 362379860,
+            "hash": "e34fc59639e450ae8df3bf5318a311f8"
+          }
+        ],
+        "priceCents": 2800,
+        "approved": true,
+        "available": true,
+        "colorKey": "black"
+      },
+      {
+        "id": "black-2xl",
+        "name": "Black / 2XL",
+        "syncVariantId": 5698239467,
+        "catalogVariantId": 11550,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 362379860,
+            "hash": "e34fc59639e450ae8df3bf5318a311f8"
+          }
+        ],
+        "priceCents": 3000,
+        "approved": true,
+        "available": true,
+        "colorKey": "black"
+      },
+      {
+        "id": "navy-s",
+        "name": "Navy / S",
+        "syncVariantId": 5698239468,
+        "catalogVariantId": 11561,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 362379860,
+            "hash": "e34fc59639e450ae8df3bf5318a311f8"
+          }
+        ],
+        "priceCents": 2800,
+        "approved": true,
+        "available": true,
+        "colorKey": "printful-navy"
+      },
+      {
+        "id": "navy-m",
+        "name": "Navy / M",
+        "syncVariantId": 5698239469,
+        "catalogVariantId": 11562,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 362379860,
+            "hash": "e34fc59639e450ae8df3bf5318a311f8"
+          }
+        ],
+        "priceCents": 2800,
+        "approved": true,
+        "available": true,
+        "colorKey": "printful-navy"
+      },
+      {
+        "id": "navy-l",
+        "name": "Navy / L",
+        "syncVariantId": 5698239470,
+        "catalogVariantId": 11563,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 362379860,
+            "hash": "e34fc59639e450ae8df3bf5318a311f8"
+          }
+        ],
+        "priceCents": 2800,
+        "approved": true,
+        "available": true,
+        "colorKey": "printful-navy"
+      },
+      {
+        "id": "navy-xl",
+        "name": "Navy / XL",
+        "syncVariantId": 5698239471,
+        "catalogVariantId": 11564,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 362379860,
+            "hash": "e34fc59639e450ae8df3bf5318a311f8"
+          }
+        ],
+        "priceCents": 2800,
+        "approved": true,
+        "available": true,
+        "colorKey": "printful-navy"
+      },
+      {
+        "id": "navy-2xl",
+        "name": "Navy / 2XL",
+        "syncVariantId": 5698239472,
+        "catalogVariantId": 11565,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 362379860,
+            "hash": "e34fc59639e450ae8df3bf5318a311f8"
+          }
+        ],
+        "priceCents": 3000,
+        "approved": true,
+        "available": true,
+        "colorKey": "printful-navy"
+      }
+    ],
+    "taxCode": "txcd_30011000"
+  },
+  {
+    "id": "loto-classic-racerback",
+    "approved": true,
+    "artworkApproved": true,
+    "variants": [
+      {
+        "id": "royal-xs",
+        "name": "Vintage Royal / XS",
+        "syncVariantId": 5698229495,
+        "catalogVariantId": 6671,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 327745880,
+            "hash": "3bfd917a8a8bf381943f6d91ff43a207"
+          }
+        ],
+        "priceCents": 3200,
+        "approved": true,
+        "available": true,
+        "colorKey": "royal"
+      },
+      {
+        "id": "royal-s",
+        "name": "Vintage Royal / S",
+        "syncVariantId": 5698229496,
+        "catalogVariantId": 6672,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 327745880,
+            "hash": "3bfd917a8a8bf381943f6d91ff43a207"
+          }
+        ],
+        "priceCents": 3200,
+        "approved": true,
+        "available": true,
+        "colorKey": "royal"
+      },
+      {
+        "id": "royal-m",
+        "name": "Vintage Royal / M",
+        "syncVariantId": 5698229497,
+        "catalogVariantId": 6673,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 327745880,
+            "hash": "3bfd917a8a8bf381943f6d91ff43a207"
+          }
+        ],
+        "priceCents": 3200,
+        "approved": true,
+        "available": true,
+        "colorKey": "royal"
+      },
+      {
+        "id": "royal-l",
+        "name": "Vintage Royal / L",
+        "syncVariantId": 5698229498,
+        "catalogVariantId": 6674,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 327745880,
+            "hash": "3bfd917a8a8bf381943f6d91ff43a207"
+          }
+        ],
+        "priceCents": 3200,
+        "approved": true,
+        "available": true,
+        "colorKey": "royal"
+      },
+      {
+        "id": "royal-xl",
+        "name": "Vintage Royal / XL",
+        "syncVariantId": 5698229499,
+        "catalogVariantId": 6675,
+        "printFiles": [
+          {
+            "type": "default",
+            "id": 327745880,
+            "hash": "3bfd917a8a8bf381943f6d91ff43a207"
+          }
+        ],
+        "priceCents": 3200,
+        "approved": true,
+        "available": true,
+        "colorKey": "royal"
+      }
+    ],
+    "taxCode": "txcd_30011000"
+  }
+]

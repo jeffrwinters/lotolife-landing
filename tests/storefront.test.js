@@ -1,0 +1,36 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Window} from 'happy-dom';
+import fs from 'node:fs/promises';
+import vm from 'node:vm';
+import {catalog,filterProducts} from '../shared/catalog.js';
+
+test('collection controls compose with category and search and preserve favorites',async()=>{
+  const w=new Window({url:'http://localhost:4173/'});
+  w.document.write(await fs.readFile(new URL('../index.html',import.meta.url),'utf8'));
+  w.localStorage.setItem('lotolife.favorites.v1','["cove-club"]');
+  w.document.querySelector('#preview-dialog').showModal=function(){this.open=true;};
+  w.document.querySelector('#preview-dialog').close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+  const code=(await fs.readFile(new URL('../app.js',import.meta.url),'utf8')).replace(/^import .*;$/m,'');
+  vm.runInContext(code,vm.createContext({window:w,document:w.document,localStorage:w.localStorage,CustomEvent:w.CustomEvent,matchMedia:()=>({matches:true}),products:catalog,filterProducts}));
+  const click=s=>w.document.querySelector(s).click();
+  assert.equal(w.document.querySelector('#saved-count').textContent,'1');
+  click('[data-brand="mwbp"]');
+  assert.equal(w.document.querySelectorAll('.product-card').length,4);
+  click('[data-filter="hats"]');
+  assert.equal(w.document.querySelectorAll('.product-card').length,1);
+  const search=w.document.querySelector('#collection-search');search.value='heavyweight';search.dispatchEvent(new w.Event('input'));
+  assert.equal(w.document.querySelectorAll('.product-card').length,0);
+  click('[data-reset]');
+  assert.equal(w.document.querySelectorAll('.product-card').length,11);
+  click('[data-open="cove-club"]');
+  assert.equal(w.document.querySelector('#preview-dialog').open,true);
+  assert.ok(w.document.querySelector('[data-purchase="cove-club"]'));
+  click('[data-open="mwbp-heavyweight"]');
+  assert.equal(w.document.querySelector('#detail-artwork img')?.getAttribute('src'),'assets/products/mwbp-heavyweight-black.png');
+  assert.equal(w.document.querySelectorAll('input[name="concept-size"]').length,0);
+  click('[data-open="loto-classic-racerback"]');
+  assert.equal(w.document.querySelector('#detail-artwork img')?.getAttribute('src'),'assets/products/loto-classic-racerback-royal.png');
+  assert.ok(w.document.querySelector('[data-purchase="loto-classic-racerback"]'));
+  await w.happyDOM.close();
+});

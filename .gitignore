@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env*
+!.env.example
+.superpowers/
+test-results/
+playwright-report/
+worker-configuration.d.ts
+dist/
