@@ -118,7 +118,7 @@
     "Publish reviewed shipping, returns and privacy terms, support contact details, receipt settings, retention rules and operator notifications.",
     "Review Printful draft costs and delivery estimates before manual release: the combined PayPal test quoted $7.15 customer shipping, while the draft showed $7.55 merchant shipping and a later delivery estimate.",
     "Prepare production print files and garment mappings for the six new LOTO design concepts before activating those products.",
-    "Merge/deploy the reviewed storefront and production API only after launch readiness is established."
+    "Activate real payments and deploy separate live resources only after live tax, merchant and customer-policy gates are resolved. Public sandbox storefront is deployed for owner testing."
   ],
   "stagingVerification": {
     "date": "2026-12-06",
@@ -209,5 +209,15 @@
     "cancellation": "Second sandbox checkout returned without payment, preserved bag selection and did not create a draft.",
     "printful": "Dashboard verified both exact variants, fixture delivery address and saved-as-draft status. Merchant costs: production $28.35, shipping $7.55, provider tax $2.96, total $38.86. No fulfillment confirmation or charge.",
     "checks": "71 tests and strict type/syntax checks passed. Runtime fix enabled fetch_redirect_error for strict PayPal API redirect protection."
+  },
+  "publicSandboxDeployment": {
+    "date": "2026-12-07",
+    "url": "https://lotolife.us",
+    "mode": "test",
+    "pagesRun": 47881119153,
+    "workerVersion": "a2bfbcbe-cb50-4b99-b9d0-5bbb34add03a",
+    "checks": "72 tests, type/syntax checks and both GitHub workflows passed. Public browser product/bag/shipping/PayPal redirect/cancel flow passed without payment. Backend mappings/secrets excluded from public artifact.",
+    "sandboxPaypalOrder": "13J0187258336020W",
+    "printfulConfirmation": false
   }
 }
