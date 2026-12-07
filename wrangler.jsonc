@@ -3,7 +3,7 @@
   "name": "lotolife-commerce",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-06",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
   "upload_source_maps": true,
   "observability": {"enabled": true, "head_sampling_rate": 1},
   "vars": {"SITE_ORIGIN": "https://lotolife.us", "CHECKOUT_ENABLED": "false", "PAYMENT_MODE": "test", "PRINTFUL_STORE_ID": "19194950"},

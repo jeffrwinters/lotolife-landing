@@ -70,7 +70,7 @@ export async function handleRequest(request:Request,env:Bindings):Promise<Respon
    return json(await app.checkout((body as {quoteId:string}).quoteId),200,origin);
   }
   return json({error:'Not found'},404,allowed?origin:undefined);
- }catch(error){const status=error instanceof HttpError?error.status:503;return json({error:error instanceof HttpError?error.message:'Service temporarily unavailable. Please try again.'},status,allowed?origin:undefined);}
+ }catch(error){const status=error instanceof HttpError?error.status:503;if(!(error instanceof HttpError)){const kind=error instanceof Error&&['TypeError','ReferenceError','RangeError','SyntaxError','AbortError','TimeoutError'].includes(error.name)?error.name:'Error';console.warn(JSON.stringify({event:'commerce_failure',kind}));}return json({error:error instanceof HttpError?error.message:'Service temporarily unavailable. Please try again.'},status,allowed?origin:undefined);}
 }
 export default {
  fetch:handleRequest,

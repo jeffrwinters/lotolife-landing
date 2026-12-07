@@ -7,6 +7,8 @@ import {database} from './helpers.js';
 const env={SITE_ORIGIN:'https://lotolife.us',CHECKOUT_ENABLED:'false',PAYMENT_MODE:'test',PRINTFUL_STORE_ID:'',STRIPE_SECRET_KEY:'sk_test_fake',STRIPE_WEBHOOK_SECRET:'whsec_test',ADMIN_TOKEN:'a'.repeat(64)};
 function setup(){const store=new D1Store(database());return {store,env:{...env,DB:store.db}};}
 
+test('unexpected provider failures log only their class and never private messages or payloads',async(t)=>{const f=setup(),logs=[];t.mock.method(console,'warn',v=>logs.push(v));t.mock.method(f.env.DB,'prepare',()=>{throw new TypeError('private-credential-and-recipient');});const response=await handleRequest(new Request('https://api.test/api/orders/known'),f.env);assert.equal(response.status,503);assert.equal(logs.length,1);assert.match(logs[0],/TypeError/);assert.equal(logs[0].includes('private'),false);});
+
 test('PayPal sandbox requires its own complete configuration and live tax remains blocked',async()=>{
  const f=setup(),base={...f.env,PAYMENT_PROVIDER:'paypal',CHECKOUT_ENABLED:'true',PRINTFUL_TOKEN:'pf',PRINTFUL_STORE_ID:'19194950',PAYPAL_CLIENT_ID:'client',PAYPAL_CLIENT_SECRET:'secret',PAYPAL_MERCHANT_ID:'MERCHANT',PAYPAL_WEBHOOK_ID:'WEBHOOK'};
  for(const [patch,want] of [[{},true],[{PAYPAL_CLIENT_ID:''},false],[{PAYPAL_CLIENT_SECRET:''},false],[{PAYPAL_MERCHANT_ID:''},false],[{PAYPAL_WEBHOOK_ID:''},false]]){const r=await handleRequest(new Request('https://api.test/api/catalog'),{...base,...patch});const data=await r.json();assert.equal(data.enabled,want);assert.equal(data.paymentProvider,'paypal');}

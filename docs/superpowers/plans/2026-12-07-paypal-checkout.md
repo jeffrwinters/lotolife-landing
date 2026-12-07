@@ -35,6 +35,6 @@ Interfaces: catalog includes paymentProvider; POST /api/paypal/complete accepts 
 
 Files: commerce/README.md, commerce/launch-products.json, operational records.
 
-- [ ] Inspect PayPal developer sandbox, prepare dedicated app/webhook scope, obtain required action-time approval and install sandbox secrets through Cloudflare UI.
-- [ ] Request independent whole-change review, fix material findings with regression tests, deploy test-only staging, run sandbox browser approval/capture, inspect Printful draft, replay event and verify one draft.
-- [ ] Record evidence and live tax/policy gates, update draft PR and report accurate readiness. No live payment or production launch.
+- [x] Inspect PayPal developer sandbox, prepare dedicated app/webhook scope, obtain required action-time approval and install sandbox secrets through Cloudflare UI.
+- [x] Request independent whole-change review, fix material findings with regression tests, deploy test-only staging, run sandbox browser approval/capture, inspect Printful draft, replay event and verify one draft.
+- [x] Record evidence and live tax/policy gates, update draft PR and report accurate readiness. No live payment or production launch.
