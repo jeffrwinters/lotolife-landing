@@ -22,6 +22,15 @@ test('operator attention and order lookup cannot be read without credentials',as
  const f=setup();assert.equal((await handleRequest(new Request('https://api.test/api/admin/attention'),f.env)).status,401);assert.equal((await handleRequest(new Request('https://api.test/api/orders/not-real'),f.env)).status,404);
  assert.equal((await handleRequest(new Request('https://api.test/api/admin/attention',{headers:{authorization:'Bearer '+env.ADMIN_TOKEN}}),f.env)).status,200);
 });
+
+test('prepared product lookup requires operator authentication before contacting Printful',async(t)=>{
+ const f=setup();let calls=0;
+ t.mock.method(globalThis,'fetch',async url=>{calls++;return Response.json({code:200,result:{sync_product:{id:Number(url.split('/').pop()),name:'Prepared'},sync_variants:[]}});});
+ const request=()=>new Request('https://api.test/api/admin/printful-products');
+ assert.equal((await handleRequest(request(),f.env)).status,401);assert.equal(calls,0);
+ const response=await handleRequest(new Request(request(),{headers:{authorization:'Bearer '+env.ADMIN_TOKEN}}),{...f.env,PRINTFUL_TOKEN:'private-token',PRINTFUL_STORE_ID:'19194950'});
+ assert.equal(response.status,200);assert.equal((await response.json()).products.length,2);assert.equal(calls,2);
+});
 test('operator fulfillment stop requires authentication and cannot be invoked by the public',async()=>{
  const f=setup();await f.store.insert({id:'known-order',state:'paid',createdAt:Date.now()});
  assert.equal((await handleRequest(new Request('https://api.test/api/admin/orders/known-order/hold',{method:'POST'}),f.env)).status,401);

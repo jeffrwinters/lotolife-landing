@@ -7,6 +7,7 @@ import {D1Store} from './store.ts';
 import {createService,hash} from './service.ts';
 import {boundedText} from './request.ts';
 import {HttpError} from './types.ts';
+import {readPreparedPrintfulProducts} from './product-import.ts';
 type Bindings=Env & {STRIPE_SECRET_KEY?:string;STRIPE_WEBHOOK_SECRET?:string;PRINTFUL_TOKEN?:string;ADMIN_TOKEN?:string};
 function service(env:Bindings){
  const stripe=new Stripe(env.STRIPE_SECRET_KEY||'sk_test_unconfigured',{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:0,timeout:10000});
@@ -34,6 +35,7 @@ export async function handleRequest(request:Request,env:Bindings):Promise<Respon
   if(url.pathname.startsWith('/api/admin/')){
    const presented=request.headers.get('Authorization')||'';const expected='Bearer '+(env.ADMIN_TOKEN||'');
    if(!env.ADMIN_TOKEN||!timingSafeEqual(new TextEncoder().encode(await hash(presented)),new TextEncoder().encode(await hash(expected))))throw new HttpError(401,'Unauthorized');
+   if(url.pathname==='/api/admin/printful-products'&&request.method==='GET')return json(await readPreparedPrintfulProducts({token:env.PRINTFUL_TOKEN||'',storeId:env.PRINTFUL_STORE_ID}));
    if(url.pathname==='/api/admin/attention'&&request.method==='GET')return json({orders:await app.attention()});
    const hold=/^\/api\/admin\/orders\/([^/]+)\/hold$/.exec(url.pathname);
    if(hold&&request.method==='POST')return json(await app.hold(hold[1]));

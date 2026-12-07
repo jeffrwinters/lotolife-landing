@@ -29,6 +29,8 @@ export async function initCommerce({window:w,fetcher=fetch,navigate=url=>w.locat
     const label=el('label','Choose your product option',{class:'purchase-label'}),select=el('select',null,{'aria-label':'Available product options'});
     for(const v of p.variants)select.append(el('option',`${v.name} · ${money(v.priceCents)}`,{value:v.id}));
     label.append(select);const button=el('button','Add to bag',{type:'button',class:'button button-forest'});
+    const updateMockup=()=>{const option=p.variants.find(v=>v.id===select.value);if(option?.colorKey)d.dispatchEvent(new w.CustomEvent('product-variant-selected',{detail:{id:p.id,colorKey:option.colorKey}}));button.textContent='Add to bag';};
+    select.addEventListener('change',updateMockup);updateMockup();
     button.addEventListener('click',()=>{const key=select.value;const found=find(id,key);if(!found)return;const count=cart.reduce((n,i)=>n+i.quantity,0);if(count>=20){notify('Maximum 20 items per order.');return;}
       const current=cart.find(i=>i.productId===id&&i.variantId===key);if(current)current.quantity++;else cart.push({productId:id,variantId:key,quantity:1});version++;persist();notify(`${p.name} added to your bag.`);button.textContent='Added to bag';});
     slot.append(label,button);

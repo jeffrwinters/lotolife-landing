@@ -4,6 +4,13 @@ import {createService} from '../worker/service.ts';
 import {D1Store} from '../worker/store.ts';
 import {database,providers,sellable,input,recipient} from './helpers.js';
 function setup(){const store=new D1Store(database());const p=providers();let now=1800000000000;return {store,p,service:createService({store,providers:p,catalog:sellable,config:{enabled:true,live:false},now:()=>now}),advance:ms=>now+=ms};}
+
+test('tax classification is a server-owned quote snapshot and changes require a new quote',async()=>{
+ const store=new D1Store(database()),catalog=structuredClone(sellable);catalog[0].taxCode='txcd_30011000';
+ const service=createService({store,providers:providers(),catalog,config:{enabled:true,live:false}});
+ const quote=await service.quote(input);assert.equal((await store.get(quote.id)).items[0].taxCode,'txcd_30011000');
+ catalog[0].taxCode='txcd_99999999';await assert.rejects(()=>service.checkout(quote.id),e=>e.status===409);
+});
 test('quote uses backend prices and rejects price, SKU, quantity and destination tampering',async()=>{
  const {service}=setup();const q=await service.quote(input);assert.equal(q.subtotalCents,5600);assert.equal(q.shippingCents,600);
  for(const bad of [{...input,items:[{...input.items[0],quantity:0}]},{...input,items:[{...input.items[0],quantity:21}]},{...input,items:[{...input.items[0],priceCents:1}]},{...input,items:[{...input.items[0],variantId:'fake'}]},{...input,recipient:{...recipient,country_code:'CA'}}])await assert.rejects(()=>service.quote(bad));

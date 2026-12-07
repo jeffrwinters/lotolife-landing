@@ -1,8 +1,8 @@
 export type PrintFile={type:string;id:number;hash:string};
-export type Variant={id:string;name:string;syncVariantId:number;catalogVariantId:number;printFiles:PrintFile[];priceCents:number;approved:boolean;available:boolean};
-export type Product={id:string;name:string;brand:string;category:string;approved:boolean;artworkApproved:boolean;fulfillmentBlocked?:boolean;variants:Variant[]};
+export type Variant={colorKey?:string;id:string;name:string;syncVariantId:number;catalogVariantId:number;printFiles:PrintFile[];priceCents:number;approved:boolean;available:boolean};
+export type Product={id:string;name:string;brand:string;category:string;taxCode?:string;approved:boolean;artworkApproved:boolean;fulfillmentBlocked?:boolean;variants:Variant[]};
 export type Recipient={name:string;address1:string;address2?:string;city:string;state_code:string;country_code:string;zip:string};
-export type Item={productId:string;variantId:string;name:string;quantity:number;priceCents:number;syncVariantId:number;catalogVariantId:number;printFiles:PrintFile[]};
+export type Item={taxCode?:string;productId:string;variantId:string;name:string;quantity:number;priceCents:number;syncVariantId:number;catalogVariantId:number;printFiles:PrintFile[]};
 export type Shipment={carrier?:string;tracking_number?:string;tracking_url?:string;shipped_at?:number};
 export type PrintfulOrder={id:number;external_id:string;status:string;shipments?:Shipment[]};
 export type Session={id:string;url?:string|null;metadata?:{order_id?:string}|null;payment_status:string;status?:string|null;amount_subtotal?:number|null;amount_total?:number|null;total_details?:{amount_discount:number|null;amount_shipping:number|null;amount_tax:number|null}|null;currency?:string|null;livemode:boolean;payment_intent?:unknown;refunded?:boolean};

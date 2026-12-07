@@ -3,8 +3,24 @@ import assert from 'node:assert/strict';
 import {Window} from 'happy-dom';
 import fs from 'node:fs/promises';
 import {initCommerce} from '../commerce.js';
+import vm from 'node:vm';
+import {catalog,filterProducts} from '../shared/catalog.js';
 async function page(){const w=new Window({url:'http://localhost:4173/'});w.document.write(await fs.readFile(new URL('../index.html',import.meta.url),'utf8'));for(const d of w.document.querySelectorAll('dialog')){d.showModal=function(){this.open=true;};d.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};}return w;}
 const product={id:'cove-club',name:'The Cove Club Tee',sellable:true,variants:[{id:'natural-m',name:'Natural / M',priceCents:2800}]};
+
+test('choosing a prepared Navy variant updates the actual mockup and the item added to the bag',async()=>{
+ const w=await page();w.document.querySelector('meta[name="commerce-api"]').content='http://localhost:8787';
+ const code=(await fs.readFile(new URL('../app.js',import.meta.url),'utf8')).replace(/^import .*;$/m,'');
+ vm.runInContext(code,vm.createContext({window:w,document:w.document,localStorage:w.localStorage,CustomEvent:w.CustomEvent,matchMedia:()=>({matches:true}),products:catalog,filterProducts}));
+ const tee={id:'mwbp-heavyweight',name:'MWBP Heavyweight Tee',sellable:true,variants:[{id:'black-m',name:'Black / M',priceCents:2800,colorKey:'black'},{id:'navy-m',name:'Navy / M',priceCents:2800,colorKey:'printful-navy'}]};
+ await initCommerce({window:w,fetcher:async()=>Response.json({enabled:true,products:[tee]})});
+ w.document.querySelector('[data-open="mwbp-heavyweight"]').click();
+ const select=w.document.querySelector('select[aria-label="Available product options"]');select.value='navy-m';select.dispatchEvent(new w.Event('change'));
+ assert.equal(w.document.querySelector('#detail-artwork img').getAttribute('src'),'assets/products/mwbp-heavyweight-navy.png');
+ w.document.querySelector('[data-purchase="mwbp-heavyweight"] button').click();
+ assert.equal(JSON.parse(w.sessionStorage.getItem('lotolife.cart.v1'))[0].variantId,'navy-m');
+ await w.happyDOM.close();
+});
 test('unconfigured storefront makes no requests and does not collect shipping details',async()=>{
  const w=await page();let calls=0;await initCommerce({window:w,fetcher:async()=>{calls++;throw Error('unexpected');}});
  w.document.querySelector('#open-cart').click();assert.equal(calls,0);assert.equal(w.document.querySelector('#cart-content form'),null);assert.match(w.document.querySelector('#cart-content').textContent,/not open/);await w.happyDOM.close();

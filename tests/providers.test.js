@@ -33,7 +33,8 @@ test('Stripe checkout fixes prices and recipient shipping server-side with stabl
  let customer,session,options;
  const stripe={customers:{create:async(p,o)=>{customer=p;assert.equal(o.idempotencyKey,'customer/order-id');return {id:'cus_test'};}},checkout:{sessions:{create:async(p,o)=>{session=p;options=o;return {id:'cs_test',url:'https://checkout.stripe.com/test'};}}}};
  const p=createProviders({token:'test',storeId:'10',siteOrigin:'https://lotolife.us',stripe});
- await p.createCheckout({id:'order-id',recipient:input.recipient,items:[{name:'Tee',quantity:2,priceCents:2800}],shippingCents:600,shippingName:'Standard',createdAt:1800000000000});
+ await p.createCheckout({id:'order-id',recipient:input.recipient,items:[{name:'Tee',quantity:2,priceCents:2800,taxCode:'txcd_30011000'}],shippingCents:600,shippingName:'Standard',createdAt:1800000000000});
+ assert.equal(session.line_items[0].price_data.product_data.tax_code,'txcd_30011000');
  assert.equal(customer.shipping.address.postal_code,'60601');assert.equal(session.line_items[0].price_data.unit_amount,2800);assert.equal(session.shipping_options[0].shipping_rate_data.fixed_amount.amount,600);assert.equal(session.automatic_tax.enabled,true);assert.equal(session.customer,'cus_test');assert.equal(session.shipping_address_collection,undefined);assert.equal(options.idempotencyKey,'checkout/order-id');
  assert.ok(session.expires_at>=1800000900+1800,'even a 15-minute-old quote gives Stripe its minimum 30-minute session lifetime');
 });

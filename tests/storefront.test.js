@@ -22,9 +22,15 @@ test('collection controls compose with category and search and preserve favorite
   const search=w.document.querySelector('#collection-search');search.value='heavyweight';search.dispatchEvent(new w.Event('input'));
   assert.equal(w.document.querySelectorAll('.product-card').length,0);
   click('[data-reset]');
-  assert.equal(w.document.querySelectorAll('.product-card').length,10);
+  assert.equal(w.document.querySelectorAll('.product-card').length,11);
   click('[data-open="cove-club"]');
   assert.equal(w.document.querySelector('#preview-dialog').open,true);
   assert.ok(w.document.querySelector('[data-purchase="cove-club"]'));
+  click('[data-open="mwbp-heavyweight"]');
+  assert.equal(w.document.querySelector('#detail-artwork img')?.getAttribute('src'),'assets/products/mwbp-heavyweight-black.png');
+  assert.equal(w.document.querySelectorAll('input[name="concept-size"]').length,0);
+  click('[data-open="loto-classic-racerback"]');
+  assert.equal(w.document.querySelector('#detail-artwork img')?.getAttribute('src'),'assets/products/loto-classic-racerback-royal.png');
+  assert.ok(w.document.querySelector('[data-purchase="loto-classic-racerback"]'));
   await w.happyDOM.close();
 });

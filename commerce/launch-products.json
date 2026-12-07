@@ -2,7 +2,8 @@
   "preparedOn": "2026-12-06",
   "currency": "USD",
   "printfulStoreId": 19194950,
-  "checkoutEnabled": false,
+  "productionCheckoutEnabled": false,
+  "stagingTestCheckoutEnabled": true,
   "note": "Preparation record only; this file does not activate runtime listings. Shipping and tax are additional. Production cost gaps exclude processing fees, provider taxes, seasonal surcharges, returns and overhead.",
   "products": [
     {
@@ -18,8 +19,8 @@
       "approvedPriceCentsBySize": {"S": 2800, "M": 2800, "L": 2800, "XL": 2800, "2XL": 3000},
       "observedProductionCostCentsBySize": {"S": 944, "M": 944, "L": 944, "XL": 944, "2XL": 1144},
       "priceApproval": "User approved exact retail prices in this conversation on December 6, 2026; saved prices verified in Printful.",
-      "artwork": "Recovered MWBP-Logo---No-Prop.png saved design, front placement, 10.80 by 3.67 inches, Printful reports Good / 333 DPI. Placement differs from legacy 7.20-inch-wide print and still needs final mockup review.",
-      "readiness": "Created in new store; runtime variant/file fingerprints, full-size sales mockups and final artwork approval pending."
+      "artwork": "Recovered MWBP-Logo---No-Prop.png saved design, front placement, 10.80 by 3.67 inches, Printful reports Good / 333 DPI. User approved the actual Black/Navy Printful mockups and this placement on December 6, 2026.",
+      "readiness": "Approved and mapped: ten active synced variants with pinned garment and print-file fingerprints, retail prices and actual Printful sales mockups. Enabled for staging test checkout."
     },
     {
       "id": "loto-classic-racerback",
@@ -36,7 +37,7 @@
       "observedProductionCostCents": 1691,
       "priceApproval": "User approved $32 for XS–XL in this conversation on December 6, 2026; saved prices verified in Printful.",
       "artwork": "Existing owner template with LOTO Life oval lake logo; this is distinct from the six new storefront design concepts.",
-      "readiness": "Created in new store; frontend listing, runtime variant/file fingerprints, full-size sales mockups and final artwork approval pending."
+      "readiness": "User approved actual Vintage Royal Printful mockup and placement on December 6, 2026. Five active synced variants mapped with pinned garment and print-file fingerprints, retail prices and actual sales mockup. Enabled for staging test checkout."
     }
   ],
   "researchedNotActivated": [
@@ -46,15 +47,25 @@
   ],
   "otherPreviewIds": ["cove-club","last-light","dockside","cove-crew","long-way-home","shore-leave"],
   "remainingLaunchWork": [
-    "Stripe test account acct_1UjsMNROGpuv0YPd is approved and signed in; restricted key and test webhook are created. Finish Cloudflare dashboard sign-in for direct secret installation.",
-    "Install approved restricted Stripe test credentials and webhook signing secret as staging Worker secrets.",
     "Verify merchant business, tax and customer support configuration before live payments.",
-    "Import actual Printful sync variant IDs, garment variant IDs and approved file IDs/hashes; external SKU strings are not sync variant IDs.",
-    "Review actual artwork placement and full-size sales mockups; add the LOTO tank storefront listing.",
+    "Owner must complete Stripe business activation and confirm applicable tax registrations; no registrations were asserted or created during test setup.",
+    "Publish reviewed shipping, returns and privacy terms, support contact details, receipt settings, retention rules and operator notifications.",
+    "Review Printful draft costs and delivery estimates before manual release: test shipping quote was $4.95, while the saved draft showed a $5.35 merchant shipping cost and a later estimate.",
     "Prepare production print files and garment mappings for the six new LOTO design concepts before activating those products.",
-    "Complete the Stripe test-payment-to-Printful-draft flow and replay/recovery checks.",
     "Merge/deploy the reviewed storefront and production API only after launch readiness is established."
   ],
+  "stagingVerification": {
+    "date": "2026-12-06",
+    "stripeAccount": "acct_1UjsMNROGpuv0YPd",
+    "webhook": "we_1UjsViROGpuv0YPde6nwEf4Y",
+    "secretsInstalled": ["PRINTFUL_TOKEN", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "ADMIN_TOKEN"],
+    "taxSetup": "Head office saved privately in Stripe; Clothing & Footwear txcd_30011000 configured and pinned per product. No registrations created. Test checkout tax was $0.00.",
+    "orderId": "4e6cc0a041e3426fa7bad8ad2a3e88a7",
+    "printfulDraftId": 193117919,
+    "payment": "Official Stripe test card succeeded for Navy 2XL tee: $30.00 plus $4.95 shipping, total $34.95. No real payment or fulfillment charge.",
+    "replay": "Original and manually resent checkout.session.completed event returned 200; operator endpoint retained exactly one draft with the same Printful ID.",
+    "responsive": "Desktop, 390px and 320px checked. Navy selection changes actual tee mockup; tank offers only Vintage Royal XS–XL. Physical Safari testing remains a launch check."
+  },
   "sources": {
     "tee": "https://www.printful.com/dashboard/sync/update?id=505176864&filter[store]=19194950",
     "tank": "https://www.printful.com/dashboard/sync/update?id=505175217&filter[store]=19194950",

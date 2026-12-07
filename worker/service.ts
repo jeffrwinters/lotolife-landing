@@ -24,14 +24,14 @@ export function createService({store,providers,catalog,config,now=Date.now}:{sto
    const p=catalog.find(p=>p.id===i.productId);requireThat(p&&isSellable(p),'This product is not available');
    const v=p.variants.find(v=>v.id===i.variantId);requireThat(v?.approved&&v.available&&Number.isSafeInteger(v.syncVariantId)&&v.syncVariantId>0&&Number.isSafeInteger(v.priceCents)&&v.priceCents>0,'This option is not available');
    const key=p.id+':'+v.id;requireThat(!seen.has(key),'Combine duplicate items');seen.add(key);
-   return {productId:p.id,variantId:v.id,name:p.name+' · '+v.name,quantity:Number(i.quantity),priceCents:v.priceCents,syncVariantId:v.syncVariantId,catalogVariantId:v.catalogVariantId,printFiles:structuredClone(v.printFiles)};
+   return {taxCode:p.taxCode,productId:p.id,variantId:v.id,name:p.name+' · '+v.name,quantity:Number(i.quantity),priceCents:v.priceCents,syncVariantId:v.syncVariantId,catalogVariantId:v.catalogVariantId,printFiles:structuredClone(v.printFiles)};
   });
  }
  async function locked<T>(id:string,fn:(o:Order)=>Promise<T>):Promise<T>{
   requireThat(await store.claim(id,now()),'Order is being processed. Try again shortly.',409);
   try{const o=await store.get(id);requireThat(o,'Order not found',404);return await fn(o);}finally{await store.release(id);}
  }
- function currentItems(o:Order){const fresh=itemsFrom(o.items.map(i=>({productId:i.productId,variantId:i.variantId,quantity:i.quantity})));requireThat(fresh.every((i,n)=>i.priceCents===o.items[n].priceCents&&i.syncVariantId===o.items[n].syncVariantId&&i.catalogVariantId===o.items[n].catalogVariantId&&JSON.stringify(i.printFiles)===JSON.stringify(o.items[n].printFiles)),'Product changed. Request a new quote.',409);}
+ function currentItems(o:Order){const fresh=itemsFrom(o.items.map(i=>({productId:i.productId,variantId:i.variantId,quantity:i.quantity})));requireThat(fresh.every((i,n)=>i.taxCode===o.items[n].taxCode&&i.priceCents===o.items[n].priceCents&&i.syncVariantId===o.items[n].syncVariantId&&i.catalogVariantId===o.items[n].catalogVariantId&&JSON.stringify(i.printFiles)===JSON.stringify(o.items[n].printFiles)),'Product changed. Request a new quote.',409);}
  function applyPrintful(o:Order,p:PrintfulOrder){
   requireThat(p.external_id===o.id,'Fulfillment reference mismatch',502);
   o.printfulId=p.id;o.providerStatus=p.status;o.shipments=p.shipments||[];

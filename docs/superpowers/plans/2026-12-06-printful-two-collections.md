@@ -62,3 +62,14 @@
 - [x] Document exact account/configuration steps, secret names, catalog activation, staged payment tests, manual release and rollback.
 - [x] Run complete tests, syntax/types, local migration and Worker dry build, and responsive browser checks.
 - [x] Request a fresh whole-branch review, fix material findings with regression tests, commit all verified work. Report credential and launch gates accurately.
+
+
+### Approved staging setup follow-through — December 6, 2026
+
+- Installed the four approved secrets only in staging; operator recovery copy is Git-ignored.
+- Imported two approved products through a bounded authenticated read endpoint, pinned fifteen garment/artwork fingerprints, and added actual mockups and approved prices.
+- Added explicit clothing tax classification to immutable quotes and Stripe line items. Saved the head office privately in Stripe; did not assert unconfirmed registration status.
+- Published same-origin staging storefront with public asset allowlist, automatic rebuild, test banner and noindex. Production is unchanged.
+- Independent review found selected-color/mockup mismatch and possible stale assets. Fixed both with regression coverage and an automatically rebuilt deployment. Updated readiness records. No deferred technical review findings.
+- Verified 52 tests, strict type/syntax checks and staging deployment. Test payment reached Printful draft 193117919. Signed completion event replay returned 200 and preserved one draft. Checked desktop/390px/320px; physical Safari remains a launch check.
+- Launch gates: owner Stripe activation and tax registration confirmation, customer policies/support/notifications, production resources/live credentials and final deployment. Final Printful costs and delivery estimates require manual review; application never confirms fulfillment.

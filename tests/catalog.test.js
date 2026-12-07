@@ -22,3 +22,12 @@ test('public catalog hides fulfillment identifiers and internal approval notes',
   assert.equal(JSON.stringify(result).includes('private'),false);
   assert.equal(result[0].sellable,false);
 });
+
+test('prepared launch products use actual mockups and approved prices while remaining closed to payment',()=>{
+ const tee=catalog.find(p=>p.id==='mwbp-heavyweight'),tank=catalog.find(p=>p.id==='loto-classic-racerback');
+ assert.deepEqual(tee.colors,['black','printful-navy']);assert.equal(tee.priceLabel,'$28–$30');
+ assert.equal(tee.mockups.black,'assets/products/mwbp-heavyweight-black.png');
+ assert.equal(tank.brand,'lotolife');assert.deepEqual(tank.sizes,['XS','S','M','L','XL']);
+ assert.equal(tank.priceLabel,'$32');assert.equal(tank.mockups.royal,'assets/products/loto-classic-racerback-royal.png');
+ assert.equal(isSellable(tee),false);assert.equal(isSellable(tank),false);
+});
