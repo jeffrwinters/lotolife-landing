@@ -1,6 +1,6 @@
 # LOTO Life commerce setup
 
-The implementation offers both LOTO Life and Midwest Boat Party in the current storefront. It is closed to payment by default. Printful API store 19194950, LOTO Life + MWBP Web Store, was created and associated with https://lotolife.us. The original BigCommerce store and its artwork remain unchanged. A separate staging Worker and D1 database are deployed with checkout disabled. No API credentials or live payments have been created, and the production storefront is unchanged.
+The implementation offers both LOTO Life and Midwest Boat Party in the current storefront. It is closed to payment by default. Printful API store 19194950, LOTO Life + MWBP Web Store, was created and associated with https://lotolife.us. The original BigCommerce store and its artwork remain unchanged. A separate staging Worker and D1 database are deployed with checkout disabled. An approved store-scoped Printful token is installed in staging; Stripe is not configured and the production storefront is unchanged.
 
 ## Local verification
 
@@ -10,7 +10,9 @@ Apply the local schema with `npx wrangler d1 migrations apply lotolife-commerce 
 
 ## Staging deployment
 
-The reviewed backend is deployed at https://lotolife-commerce-staging.jeff-r-winters.workers.dev. Configuration is wrangler.staging.jsonc; database migrations are applied to its isolated D1 database. The /api/catalog response currently returns ten previews, enabled=false and zero sellable products. Unauthenticated operator access returns 401 and checkout returns 503. No secrets are installed.
+The reviewed backend is deployed at https://lotolife-commerce-staging.jeff-r-winters.workers.dev. Configuration is wrangler.staging.jsonc; database migrations are applied to its isolated D1 database. The /api/catalog response currently returns ten previews, enabled=false and zero sellable products. Unauthenticated operator access returns 401 and checkout returns 503.
+
+On December 6, 2026, the user approved creating and installing the token named `LOTO Life web checkout`, restricted to store 19194950 with `sync_products/read` and `orders` scopes. It expires March 7, 2027. The token is stored only as the staging Worker secret `PRINTFUL_TOKEN`; renew it before expiry. A direct authenticated product-list request succeeded and returned zero products, consistent with the newly created store. Wrangler confirmed the secret installation, and the deployed catalog still reports checkout disabled. Stripe and operator secrets remain to be configured.
 
 Use --config wrangler.staging.jsonc on staging Wrangler commands, including secret put and deploy. The root wrangler.jsonc retains a placeholder production database ID and is not the staging deployment target. The frontend commerce-api meta tag is still empty until an integrated staging checkout can be tested with approved catalog mappings and Stripe test credentials.
 
