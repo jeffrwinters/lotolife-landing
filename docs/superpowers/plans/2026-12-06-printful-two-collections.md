@@ -6,7 +6,7 @@
 
 **Architecture:** Preserve GitHub Pages. Add a Worker API backed by D1, Stripe-hosted Checkout and Printful manual/API store integration. Unverified catalog entries and unconfigured deployments stay closed to payment.
 
-**Tech Stack:** Browser JavaScript, Worker ES modules, D1 SQLite, Stripe SDK, Node test runner, Wrangler, TypeScript checking.
+**Tech Stack:** Browser JavaScript, typed Worker ES modules, D1 SQLite, Stripe SDK, Node test runner, Wrangler, TypeScript checking.
 
 **Spec:** docs/superpowers/specs/2026-12-06-printful-two-collections-design.md
 
@@ -33,23 +33,23 @@
 
 **Interfaces:** publicCatalog(catalog) returns sanitized public products; filterProducts(products,{brand,category,search}) returns matching products. Stable IDs match existing app favorites. Frontend uses configurable API origin, GET /api/catalog, POST /api/quote and POST /api/checkout; order status uses a random capability.
 
-- [ ] Write failing tests for combined filters, preserved LOTO IDs, MWBP listings and refusal of incomplete approvals/mappings.
-- [ ] Run node --test tests/catalog.test.js tests/storefront.test.js; expect missing module/behavior failures.
-- [ ] Implement catalog model and both collection filters, preserve favorites, add cart/address/quote/checkout and status UI with safe text rendering.
-- [ ] Run tests and browser checks: combined filtering, dialog keyboard behavior, unavailable products, mobile layout.
-- [ ] Commit catalog and storefront.
+- [x] Write failing tests for combined filters, preserved LOTO IDs, MWBP listings and refusal of incomplete approvals/mappings.
+- [x] Run node --test tests/catalog.test.js tests/storefront.test.js; expect missing module/behavior failures.
+- [x] Implement catalog model and both collection filters, preserve favorites, add cart/address/quote/checkout and status UI with safe text rendering.
+- [x] Run tests and browser checks: combined filtering, dialog keyboard behavior, unavailable products, mobile layout.
+- [x] Commit catalog and storefront.
 
 ### Task 2: Checkout and payment processing
 
-**Files:** worker/index.js, worker/catalog.js, worker/store.js, worker/providers.js, worker/service.js, migrations/0001_orders.sql, wrangler.jsonc, tests/checkout.test.js, tests/helpers.js.
+**Files:** worker/index.ts, worker/catalog.ts, worker/store.ts, worker/providers.ts, worker/service.ts, migrations/0001_orders.sql, wrangler.jsonc, tests/checkout.test.js, tests/helpers.js.
 
 **Interfaces:** createService({store,providers,catalog,config}) exposes quote(input), checkout(quoteId), receivePayment(session), reconcile(). D1Store persists immutable order snapshots, session IDs and payment/fulfillment states with conditional SQL leases. Providers expose Printful validation/shipping/draft retrieval and Stripe session/customer creation and retrieval.
 
-- [ ] Write and run failing tests for tampered inputs, unsupported destinations, stale quotes, unpaid/canceled sessions, signature rejection, repeated/concurrent events and quote/session retries.
-- [ ] Implement bounded requests, strict CORS, server pricing, live variant checks and shipping quote, immutable recipient, Stripe automatic tax with customer shipping address, verified webhook, rate limits and capability-protected status.
-- [ ] Use real SQLite for D1 SQL behavior tests; use external-provider fixtures only at network boundary.
-- [ ] Run npm test; expect green. Generate Worker types, run npm run check and npm run build:api.
-- [ ] Commit checkout/backend.
+- [x] Write and run failing tests for tampered inputs, unsupported destinations, stale quotes, unpaid/canceled sessions, signature rejection, repeated/concurrent events and quote/session retries.
+- [x] Implement bounded requests, strict CORS, server pricing, live variant checks and shipping quote, immutable recipient, Stripe automatic tax with customer shipping address, verified webhook, rate limits and capability-protected status.
+- [x] Use real SQLite for D1 SQL behavior tests; use external-provider fixtures only at network boundary.
+- [x] Run npm test; expect green. Generate Worker types, run npm run check and npm run build:api.
+- [x] Commit checkout/backend.
 
 ### Task 3: Recovery and operating handoff
 
@@ -57,8 +57,8 @@
 
 **Interfaces:** scheduled reconcile checks pending Stripe sessions, retries paid submissions by external ID, polls Printful state/shipments, surfaces action-required states; authenticated operator endpoint lists redacted attention items.
 
-- [ ] Write/run failing tests for accepted-but-timed-out Printful submissions, missing webhook recovery, split shipments, provider outages and unauthorized operator access.
-- [ ] Implement retry leases, external ID reconciliation, monotonic payment state and operator attention monitoring; never confirm or refund automatically.
-- [ ] Document exact account/configuration steps, secret names, catalog activation, staged payment tests, manual release and rollback.
-- [ ] Run complete tests, syntax/types, local migration and Worker dry build, and responsive browser checks.
-- [ ] Request a fresh whole-branch review, fix material findings with regression tests, commit all verified work. Report credential and launch gates accurately.
+- [x] Write/run failing tests for accepted-but-timed-out Printful submissions, missing webhook recovery, split shipments, provider outages and unauthorized operator access.
+- [x] Implement retry leases, external ID reconciliation, monotonic payment state and operator attention monitoring; never confirm or refund automatically.
+- [x] Document exact account/configuration steps, secret names, catalog activation, staged payment tests, manual release and rollback.
+- [x] Run complete tests, syntax/types, local migration and Worker dry build, and responsive browser checks.
+- [x] Request a fresh whole-branch review, fix material findings with regression tests, commit all verified work. Report credential and launch gates accurately.

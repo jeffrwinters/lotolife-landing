@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {createService} from '../worker/service.ts';
 import {D1Store} from '../worker/store.ts';
 import {database,providers,sellable,input} from './helpers.js';
-function setup(){const store=new D1Store(database()),p=providers();let t=1800000000000;return {store,p,service:createService({store,providers:p,catalog:sellable,config:{enabled:true,live:false},now:()=>t}),advance:()=>t+=121000};}
+function setup(){const store=new D1Store(database()),p=providers();let t=1800000000000;return {store,p,service:createService({store,providers:p,catalog:sellable,config:{enabled:true,live:false},now:()=>t}),advance:()=>t+=301000};}
 async function paid(f){const q=await f.service.quote(input);const c=await f.service.checkout(q.id);f.p.sessions.get(c.sessionId).payment_status='paid';return {q,c};}
 test('scheduled reconciliation recovers missed Stripe events',async()=>{const f=setup();const {q}=await paid(f);await f.service.reconcile();assert.equal((await f.store.get(q.id)).state,'draft');assert.equal(f.p.creates,1);});
 test('accepted-but-timed-out Printful orders are recovered by external reference without resubmission',async()=>{
- const f=setup();const {q,c}=await paid(f);const original=f.p.createDraft.bind(f.p);f.p.createDraft=async o=>{await original(o);throw Error('connection lost');};await f.service.receivePayment(c.sessionId);assert.equal((await f.store.get(q.id)).state,'paid');await f.service.reconcile();assert.equal((await f.store.get(q.id)).state,'draft');assert.equal(f.p.creates,1);
+ const f=setup();const {q,c}=await paid(f);const original=f.p.createDraft.bind(f.p);f.p.createDraft=async o=>{await original(o);throw Error('connection lost');};await f.service.receivePayment(c.sessionId);assert.equal((await f.store.get(q.id)).state,'paid');f.advance();await f.service.reconcile();assert.equal((await f.store.get(q.id)).state,'draft');assert.equal(f.p.creates,1);
 });
 test('provider outage after payment stays recoverable and operator results contain no recipient',async()=>{
  const f=setup();const {q,c}=await paid(f);f.p.findOrder=async()=>{throw Error('outage');};await f.service.receivePayment(c.sessionId);assert.equal((await f.store.get(q.id)).state,'paid');assert.equal(f.p.creates,0);const list=await f.service.attention();assert.equal(list[0].error,'fulfillment_retry');assert.equal(JSON.stringify(list).includes('Test Buyer'),false);

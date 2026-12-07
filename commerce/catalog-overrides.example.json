@@ -4,7 +4,7 @@
     "approved": false,
     "artworkApproved": false,
     "variants": [
-      {"id":"navy-m","name":"Navy / M","syncVariantId":0,"priceCents":0,"approved":false,"available":false}
+      {"id":"navy-m","name":"Navy / M","syncVariantId":0,"catalogVariantId":0,"printFiles":[{"type":"default","id":0,"hash":"REPLACE_WITH_APPROVED_FILE_HASH"}],"priceCents":0,"approved":false,"available":false}
     ]
   }
 ]

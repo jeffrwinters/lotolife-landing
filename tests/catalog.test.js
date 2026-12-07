@@ -11,9 +11,10 @@ test('brand, category and search combine without dropping the existing LOTO IDs'
 });
 test('unverified legacy records and concepts cannot be sold', () => {
   for (const p of catalog) assert.equal(isSellable(p), false);
-  const valid = {approved:true, artworkApproved:true, id:'ready', variants:[{id:'v1',syncVariantId:123,priceCents:2800,approved:true,available:true}]};
+  const valid = {approved:true, artworkApproved:true, id:'ready', variants:[{id:'v1',syncVariantId:123,catalogVariantId:456,printFiles:[{type:'default',id:7,hash:'approved-file-hash'}],priceCents:2800,approved:true,available:true}]};
   assert.equal(isSellable(valid), true);
   for (const patch of [{approved:false},{artworkApproved:false},{variants:[]},{variants:[{...valid.variants[0],priceCents:0}]},{variants:[{...valid.variants[0],syncVariantId:null}]}]) assert.equal(isSellable({...valid,...patch}),false);
+  assert.equal(isSellable({...valid,variants:[{...valid.variants[0],printFiles:[]}]}),false);
 });
 test('public catalog hides fulfillment identifiers and internal approval notes', () => {
   const result=publicCatalog([{...catalog[0], internalNote:'private',variants:[{id:'v',syncVariantId:999,priceCents:2500,approved:true,available:true}]}]);

@@ -14,7 +14,7 @@ const mwbp = [
 ];
 export const catalog=[...loto.map(p=>({...p,brand:'lotolife'})),...mwbp.map(p=>({...p,brand:'mwbp'}))].map(p=>({...p,approved:false,artworkApproved:false,variants:[]}));
 export function isSellable(p) {
-  return p.approved===true && p.artworkApproved===true && p.variants?.some(v=>v.approved===true && v.available===true && Number.isSafeInteger(v.syncVariantId) && v.syncVariantId>0 && Number.isSafeInteger(v.priceCents) && v.priceCents>0)===true;
+  return p.approved===true && p.artworkApproved===true && !p.fulfillmentBlocked && p.variants?.some(v=>v.approved===true && v.available===true && Number.isSafeInteger(v.syncVariantId) && v.syncVariantId>0 && Number.isSafeInteger(v.catalogVariantId)&&v.catalogVariantId>0&&v.printFiles?.length>0&&v.printFiles.every(f=>typeof f.type==='string'&&f.type!=='preview'&&Number.isSafeInteger(f.id)&&f.id>0&&typeof f.hash==='string'&&f.hash.length>0)&&Number.isSafeInteger(v.priceCents) && v.priceCents>0)===true;
 }
 export function filterProducts(products,{brand='all',category='all',search=''}={}) {
   const term=search.trim().toLowerCase();

@@ -13,7 +13,6 @@
     "stripe": "^23.2.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261203.1",
     "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
     "wrangler": "^4.171.0"

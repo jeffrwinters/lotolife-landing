@@ -1,10 +1,10 @@
 # LOTO Life and Midwest Boat Party commerce design
 
-Draft for Jeff's review. Offer both the new LOTO Life designs and existing Midwest Boat Party merchandise through lotolife.us, retaining the current storefront. The objective from the original project is a profitable relaunch with manageable operating costs.
+Approved for implementation by Jeff on December 6, 2026. Offer both the new LOTO Life designs and existing Midwest Boat Party merchandise through lotolife.us, retaining the current storefront. The objective from the original project is a profitable relaunch with manageable operating costs.
 
 ## Decisions and current state
 
-Jeff selected both collections. The technical approach below is the agent's recommendation; design approval is pending.
+Jeff selected both collections. The technical approach below is the agent's recommendation; Jeff approved implementation of this design.
 
 The existing site is static HTML, CSS and JavaScript on GitHub Pages. Six LOTO Life apparel and cap concepts are rendered as inline SVG illustrations in app.js. These are not production print files or verified garment variants. Existing category search, favorites, dealer previews and party package previews must continue working.
 
@@ -46,6 +46,6 @@ Launch requires approved SKU/artwork mappings and retail margins including print
 
 ## Implementation boundaries and references
 
-Preserve the old Printful store and artwork while building the replacement connection. No BigCommerce reconnection, deletion, credential creation, paid order, account subscription or production deployment has occurred in this task. Isolate implementation from the existing checkout-free production site; repository edits and integration tests follow design approval. Implementation may settle endpoint names, migrations, cache intervals and test tooling.
+Preserve the old Printful store and artwork while building the replacement connection. The replacement manual/API store 19194950 was created and its website set to lotolife.us. No BigCommerce reconnection, deletion, credential creation, paid order, account subscription or production deployment has occurred in this task. Isolate implementation from the existing checkout-free production site; repository edits and integration tests follow design approval. Implementation may settle endpoint names, migrations, cache intervals and test tooling.
 
 Sources: logged-in Printful dashboard inspected December 6, 2026; existing landing/README.md, app.js and DEPLOYMENT-STATUS.md; [Printful manual/API stores](https://help.printful.com/hc/en-us/articles/50262225690257-How-do-I-create-and-use-a-manual-order-API-store); [Printful API](https://developers.printful.com/docs/); [Stripe fulfillment](https://docs.stripe.com/checkout/fulfillment).

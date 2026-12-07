@@ -31,10 +31,13 @@ export async function handleRequest(request:Request,env:Bindings):Promise<Respon
    if(['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.expired'].includes(event.type))await app.receivePayment((event.data.object as Stripe.Checkout.Session).id);
    return json({received:true});
   }
-  if(url.pathname==='/api/admin/attention'&&request.method==='GET'){
+  if(url.pathname.startsWith('/api/admin/')){
    const presented=request.headers.get('Authorization')||'';const expected='Bearer '+(env.ADMIN_TOKEN||'');
    if(!env.ADMIN_TOKEN||!timingSafeEqual(new TextEncoder().encode(await hash(presented)),new TextEncoder().encode(await hash(expected))))throw new HttpError(401,'Unauthorized');
-   return json({orders:await app.attention()});
+   if(url.pathname==='/api/admin/attention'&&request.method==='GET')return json({orders:await app.attention()});
+   const hold=/^\/api\/admin\/orders\/([^/]+)\/hold$/.exec(url.pathname);
+   if(hold&&request.method==='POST')return json(await app.hold(hold[1]));
+   throw new HttpError(404,'Not found');
   }
   if(url.pathname.startsWith('/api/orders/')&&request.method==='GET'){
    const token=request.headers.get('Authorization')?.replace(/^Bearer /,'')||'';

@@ -5,7 +5,7 @@ export async function initCommerce({window:w,fetcher=fetch,navigate=url=>w.locat
   const apiValue=d.querySelector('meta[name="commerce-api"]')?.content.trim();
   let api='';
   try {const u=new URL(apiValue);if(u.protocol==='https:'||(u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname)))api=u.origin;}catch{/* An unconfigured store is a preview. */}
-  let enabled=false,products=[],cart=[],version=0,returnFocus=null;
+  let enabled=false,catalogLoaded=false,products=[],cart=[],version=0,returnFocus=null;
   const el=(tag,text,attrs={})=>{const e=d.createElement(tag);if(text!==null)e.textContent=text;for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
   const saved=(key,value)=>{try{w.sessionStorage.setItem(key,value);return true;}catch{return false;}};
   const read=key=>{try{return w.sessionStorage.getItem(key);}catch{return null;}};
@@ -15,10 +15,10 @@ export async function initCommerce({window:w,fetcher=fetch,navigate=url=>w.locat
     const result=await response.json();if(!response.ok)throw Error(result.error||'Please try again.');return result;
   }
   const find=(id,variantId)=>{const p=products.find(p=>p.id===id&&p.sellable);const v=p?.variants.find(v=>v.id===variantId);return p&&v?{p,v}:null;};
-  function persist(){saved('lotolife.cart.v1',JSON.stringify(cart));d.querySelector('#cart-count').textContent=String(cart.reduce((n,i)=>n+i.quantity,0));}
+  function persist(){if(catalogLoaded)saved('lotolife.cart.v1',JSON.stringify(cart));d.querySelector('#cart-count').textContent=String(cart.reduce((n,i)=>n+i.quantity,0));}
   function show(){if(!dialog.open){returnFocus=d.activeElement;d.querySelector('#preview-dialog')?.close();dialog.showModal();d.body.classList.add('dialog-open');dialog.querySelector('.dialog-close').focus();}}
   dialog.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{d.body.classList.remove('dialog-open');returnFocus?.focus();});
+  dialog.addEventListener('close',()=>{version++;d.body.classList.remove('dialog-open');returnFocus?.focus();});
   function purchase(id){
     const slot=[...d.querySelectorAll('[data-purchase]')].find(e=>e.dataset.purchase===id);if(!slot)return;
     slot.replaceChildren();const p=products.find(p=>p.id===id);
@@ -37,6 +37,7 @@ export async function initCommerce({window:w,fetcher=fetch,navigate=url=>w.locat
   function decorateCards(){for(const card of d.querySelectorAll('.product-card')){const id=card.querySelector('[data-open]')?.dataset.open;const p=products.find(p=>p.id===id);if(enabled&&p?.sellable&&p.variants.length){card.querySelector('.preview-price').textContent='From '+money(Math.min(...p.variants.map(v=>v.priceCents)));card.querySelector('.view-label').textContent='Choose your option';}}}
   new w.MutationObserver(decorateCards).observe(d.querySelector('#product-grid'),{childList:true});
   function renderBag(){
+    version++;
     content.replaceChildren(el('p','Your lake-day essentials',{class:'eyebrow'}),el('h2','Your bag',{id:'cart-title'}));
     if(!enabled){content.append(el('p','Online ordering is not open yet. Browse both collections and save your favorites.'));return;}
     cart=cart.filter(i=>find(i.productId,i.variantId));persist();
@@ -57,15 +58,15 @@ export async function initCommerce({window:w,fetcher=fetch,navigate=url=>w.locat
         result.append(el('p',`Items ${money(q.subtotalCents)} + ${q.shippingName} ${money(q.shippingCents)} = ${money(q.subtotalCents+q.shippingCents)} before tax.`),el('p',`Deliver to ${recipient.name}, ${recipient.address1}${recipient.address2?', '+recipient.address2:''}, ${recipient.city}, ${recipient.state_code} ${recipient.zip}.`,{class:'delivery-summary'}));
         const proceed=el('button','Continue to secure checkout',{type:'button',id:'proceed-checkout',class:'button button-forest'});
         proceed.addEventListener('click',async()=>{if(!quote||revision!==version)return;proceed.disabled=true;
-          try{if(!saved('lotolife.order.'+q.id,q.token))throw Error('Session storage is needed to securely view your order. Enable it and try again.');const checkout=await request('/api/checkout',{quoteId:q.id});const url=new URL(checkout.url);if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw Error('Checkout is unavailable. Please try again.');navigate(url.href);}catch(error){result.append(el('p',error.message,{role:'alert'}));proceed.disabled=false;}});
+          try{if(!saved('lotolife.order.'+q.id,q.token))throw Error('Session storage is needed to securely view your order. Enable it and try again.');const checkout=await request('/api/checkout',{quoteId:q.id});if(!quote||revision!==version||!dialog.open)return;if(!saved('lotolife.purchase.'+q.id,JSON.stringify(cart)))throw Error('Session storage is unavailable. Please try again.');const url=new URL(checkout.url);if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw Error('Checkout is unavailable. Please try again.');navigate(url.href);}catch(error){result.append(el('p',error.message,{role:'alert'}));proceed.disabled=false;}});
         result.append(proceed);
       }catch(error){if(revision===version)result.append(el('p',error.message||'Could not quote delivery. Please try again.',{role:'alert'}));}finally{submit.disabled=false;submit.textContent='Get shipping quote';}
     });
     content.append(form,result);
   }
   d.querySelector('#open-cart').addEventListener('click',()=>{renderBag();show();});
-  if(api){try{const data=await request('/api/catalog');enabled=data.enabled===true;products=Array.isArray(data.products)?data.products:[];}catch{notify('Ordering is temporarily unavailable. You can still browse both collections.');}}
-  try{const stored=JSON.parse(read('lotolife.cart.v1')||'[]');if(Array.isArray(stored)){let count=0;cart=stored.filter(i=>{if(!i||!find(i.productId,i.variantId)||!Number.isSafeInteger(i.quantity)||i.quantity<1||i.quantity>20)return false;count+=i.quantity;return count<=20;});}}catch{/* Invalid browser storage starts a fresh bag. */}
+  if(api){try{const data=await request('/api/catalog');catalogLoaded=true;enabled=data.enabled===true;products=Array.isArray(data.products)?data.products:[];}catch{notify('Ordering is temporarily unavailable. You can still browse both collections.');}}
+  try{const stored=JSON.parse(read('lotolife.cart.v1')||'[]');if(Array.isArray(stored)){let count=0;cart=stored.filter(i=>{if(!i||(catalogLoaded&&!find(i.productId,i.variantId))||!Number.isSafeInteger(i.quantity)||i.quantity<1||i.quantity>20)return false;count+=i.quantity;return count<=20;});}}catch{/* Invalid browser storage starts a fresh bag. */}
   persist();
   decorateCards();
   if(enabled&&products.some(p=>p.sellable)){
@@ -78,7 +79,7 @@ export async function initCommerce({window:w,fetcher=fetch,navigate=url=>w.locat
   if(orderId&&api){
     content.replaceChildren(el('h2','Your order',{id:'cart-title'}));show();const token=read('lotolife.order.'+orderId);
     if(!token){content.append(el('p','Open your order from the browser session used for checkout, or contact the store for help.'));return;}
-    async function refresh(){try{const s=await request('/api/orders/'+encodeURIComponent(orderId),undefined,token);content.replaceChildren(el('h2','Your order',{id:'cart-title'}));const copy={pending:'We’re checking your payment. Refresh in a moment.',paid:'Payment received. Your order is awaiting fulfillment review.',draft:'Payment received. Your order is being reviewed before printing.',review:'Your order needs our attention. Please contact the store for help.',submitted:'Your order is in production.',shipped:'Your order has shipped.',expired:'This checkout expired without a completed payment.'};content.append(el('p',copy[s.state]||'Your order is being updated.'));if(['paid','draft','submitted','shipped'].includes(s.state)){cart=[];persist();}for(const shipment of s.shipments||[]){const line=el('p',`${shipment.carrier||'Shipment'} · ${shipment.tracking_number||'Tracking pending'}`);try{const u=new URL(shipment.tracking_url);if(u.protocol==='https:'){const a=el('a',' Track shipment',{href:u.href,target:'_blank',rel:'noopener noreferrer'});line.append(a);}}catch{/* Tracking can be pending. */}content.append(line);}const button=el('button','Refresh order status',{type:'button',class:'button button-forest'});button.addEventListener('click',refresh);content.append(button);}catch{content.append(el('p','Order status is temporarily unavailable. Please try again shortly.',{role:'alert'}));}}
+    async function refresh(){try{const s=await request('/api/orders/'+encodeURIComponent(orderId),undefined,token);content.replaceChildren(el('h2','Your order',{id:'cart-title'}));const copy={pending:'We’re checking your payment. Refresh in a moment.',paid:'Payment received. Your order is awaiting fulfillment review.',draft:'Payment received. Your order is being reviewed before printing.',review:'Your order needs our attention. Please contact the store for help.',submitted:'Your order is in production.',shipped:'Your order has shipped.',hold:'Your order is on hold with the printer. We are reviewing it.',partial:'Part of your order has shipped. The remaining items are being processed.',canceled:'Fulfillment has been stopped. Contact the store about cancellation or refund status.',expired:'This checkout expired without a completed payment.'};content.append(el('p',copy[s.state]||'Your order is being updated.'));if(['paid','draft','submitted','shipped','partial','hold'].includes(s.state)){const purchase=read('lotolife.purchase.'+orderId);if(purchase){if(purchase===JSON.stringify(cart)){cart=[];persist();}saved('lotolife.purchase.'+orderId,'');}}for(const shipment of s.shipments||[]){const line=el('p',`${shipment.carrier||'Shipment'} · ${shipment.tracking_number||'Tracking pending'}`);try{const u=new URL(shipment.tracking_url);if(u.protocol==='https:'){const a=el('a',' Track shipment',{href:u.href,target:'_blank',rel:'noopener noreferrer'});line.append(a);}}catch{/* Tracking can be pending. */}content.append(line);}const button=el('button','Refresh order status',{type:'button',class:'button button-forest'});button.addEventListener('click',refresh);content.append(button);}catch{content.append(el('p','Order status is temporarily unavailable. Please try again shortly.',{role:'alert'}));}}
     await refresh();
   }
 }

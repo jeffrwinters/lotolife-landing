@@ -13,6 +13,11 @@ test('operator attention and order lookup cannot be read without credentials',as
  const f=setup();assert.equal((await handleRequest(new Request('https://api.test/api/admin/attention'),f.env)).status,401);assert.equal((await handleRequest(new Request('https://api.test/api/orders/not-real'),f.env)).status,404);
  assert.equal((await handleRequest(new Request('https://api.test/api/admin/attention',{headers:{authorization:'Bearer '+env.ADMIN_TOKEN}}),f.env)).status,200);
 });
+test('operator fulfillment stop requires authentication and cannot be invoked by the public',async()=>{
+ const f=setup();await f.store.insert({id:'known-order',state:'paid',createdAt:Date.now()});
+ assert.equal((await handleRequest(new Request('https://api.test/api/admin/orders/known-order/hold',{method:'POST'}),f.env)).status,401);
+ const r=await handleRequest(new Request('https://api.test/api/admin/orders/known-order/hold',{method:'POST',headers:{authorization:'Bearer '+env.ADMIN_TOKEN}}),f.env);assert.equal(r.status,200);assert.equal((await f.store.get('known-order')).state,'canceled');
+});
 test('Stripe webhook rejects invalid signatures and accepts an authentic unrelated event',async()=>{
  const f=setup(),payload=JSON.stringify({id:'evt_test',type:'customer.created',data:{object:{id:'cus_test'}}});
  assert.equal((await handleRequest(new Request('https://api.test/api/webhooks/stripe',{method:'POST',body:payload,headers:{'stripe-signature':'bad'}}),f.env)).status,400);
