@@ -6,6 +6,15 @@ import {D1Store} from '../worker/store.ts';
 import {database} from './helpers.js';
 const env={SITE_ORIGIN:'https://lotolife.us',CHECKOUT_ENABLED:'false',PAYMENT_MODE:'test',PRINTFUL_STORE_ID:'',STRIPE_SECRET_KEY:'sk_test_fake',STRIPE_WEBHOOK_SECRET:'whsec_test',ADMIN_TOKEN:'a'.repeat(64)};
 function setup(){const store=new D1Store(database());return {store,env:{...env,DB:store.db}};}
+
+test('checkout accepts restricted server keys only in their matching payment mode',async()=>{
+ const f=setup();
+ for(const [mode,key,expected] of [['test','sk_test_fake',true],['test','rk_test_fake',true],['live','sk_live_fake',true],['live','rk_live_fake',true],['test','rk_live_fake',false],['live','rk_test_fake',false],['test','pk_test_fake',false],['test','sk_test_',false]]){
+  const configured={...f.env,CHECKOUT_ENABLED:'true',PAYMENT_MODE:mode,STRIPE_SECRET_KEY:key,PRINTFUL_TOKEN:'test-token',PRINTFUL_STORE_ID:'19194950'};
+  const response=await handleRequest(new Request('https://api.test/api/catalog'),configured);
+  assert.equal((await response.json()).enabled,expected,mode+' '+key);
+ }
+});
 test('HTTP rejects hostile origins, malformed JSON and oversized bodies',async()=>{
  const f=setup();for(const [request,status] of [[new Request('https://api.test/api/quote',{method:'POST',headers:{origin:'https://evil.test','content-type':'application/json'},body:'{}'}),403],[new Request('https://api.test/api/quote',{method:'POST',headers:{origin:env.SITE_ORIGIN,'content-type':'application/json'},body:'{'}),400],[new Request('https://api.test/api/quote',{method:'POST',headers:{origin:env.SITE_ORIGIN,'content-type':'application/json'},body:'x'.repeat(17000)}),413]])assert.equal((await handleRequest(request,f.env)).status,status);
 });

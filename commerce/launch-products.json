@@ -46,7 +46,7 @@
   ],
   "otherPreviewIds": ["cove-club","last-light","dockside","cove-crew","long-way-home","shore-leave"],
   "remainingLaunchWork": [
-    "Finish Stripe sign-in; select the correct merchant and test environment.",
+    "Stripe test account acct_1UjsMNROGpuv0YPd is approved and signed in; restricted key and test webhook are created. Finish Cloudflare dashboard sign-in for direct secret installation.",
     "Install approved restricted Stripe test credentials and webhook signing secret as staging Worker secrets.",
     "Verify merchant business, tax and customer support configuration before live payments.",
     "Import actual Printful sync variant IDs, garment variant IDs and approved file IDs/hashes; external SKU strings are not sync variant IDs.",

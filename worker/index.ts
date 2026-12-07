@@ -11,7 +11,7 @@ type Bindings=Env & {STRIPE_SECRET_KEY?:string;STRIPE_WEBHOOK_SECRET?:string;PRI
 function service(env:Bindings){
  const stripe=new Stripe(env.STRIPE_SECRET_KEY||'sk_test_unconfigured',{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:0,timeout:10000});
  const store=new D1Store(env.DB);const configured=Boolean(env.PRINTFUL_TOKEN&&env.PRINTFUL_STORE_ID&&env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET&&env.ADMIN_TOKEN);
- const live=env.PAYMENT_MODE==='live';const modeMatches=env.STRIPE_SECRET_KEY?.startsWith(live?'sk_live_':'sk_test_');
+ const live=env.PAYMENT_MODE==='live';const keyMode=env.STRIPE_SECRET_KEY?.match(/^(?:sk|rk)_(test|live)_[A-Za-z0-9]+$/)?.[1];const modeMatches=keyMode===(live?'live':'test');
  const enabled=env.CHECKOUT_ENABLED==='true'&&configured&&modeMatches===true;
  const catalog=loadCatalog();
  return {stripe,store,catalog,enabled,app:createService({store,providers:createProviders({token:env.PRINTFUL_TOKEN||'',storeId:env.PRINTFUL_STORE_ID,siteOrigin:env.SITE_ORIGIN,stripe}),catalog,config:{enabled,live}})};
